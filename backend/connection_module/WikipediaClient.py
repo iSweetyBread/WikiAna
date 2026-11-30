@@ -288,7 +288,7 @@ class WikipediaClient(httpx.AsyncClient):
     # auactiveusers -> bool to exclude inactive users (False to include, True to exclude)
     # Returns a list of dicts with data on users
     # For details on data, see get_users_list_example.txt
-    async def get_users_list(self, aufrom = None, auto = None, auprefix = None, augroup = None, aurights = None, auactiveusers = False) -> list[dict]:
+    async def get_users_list(self, cycles = None, aufrom = None, auto = None, auprefix = None, augroup = None, aurights = None, auactiveusers = False) -> list[dict]:
         params = {
             'action': 'query',
             'list': 'allusers',
@@ -299,17 +299,21 @@ class WikipediaClient(httpx.AsyncClient):
             'auprop': 'blockinfo|groups|implicitgroups|rights|editcount|registration|centralids|tempexpired',
             'aulimit': '500',
             'auactiveusers': auactiveusers,
-            'aufrom': aufrom,
-            'auto': auto
+            # 'aufrom': aufrom,
+            # 'auto': auto
         }
         
         result = []
         
-        while True:
+        counter = 0
+        
+        while cycles is None or counter < cycles:
             data = await self.request_json(params=params)
                                 
             user_data = data['query']['allusers']
             result.extend(user_data)
+            
+            counter += 1
                                     
             if 'continue' not in data: break
                 
@@ -449,7 +453,7 @@ class WikipediaClient(httpx.AsyncClient):
 async def main():
     # Usage example
     async with WikipediaClient() as client:
-        aaa = await client.get_revisions('Hampi')
+        aaa = await client.get_users_list(cycles=20)
         
         with open('data.json', 'w', encoding='utf-8') as f:
             json.dump(aaa, f, ensure_ascii=False, indent=4)

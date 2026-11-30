@@ -16,4 +16,7 @@ def convert_to_utc_iso(time: datetime.datetime) -> str:
     return time.strftime('%Y-%m-%dT%H:%M:%SZ')
 
 def convert_to_datetime(string: str) -> datetime.datetime:
-    return datetime.datetime.strptime(string, '%Y-%m-%dT%H:%M:%SZ')
+    try:
+        return datetime.datetime.strptime(string, '%Y-%m-%dT%H:%M:%SZ')
+    except:
+        return None
