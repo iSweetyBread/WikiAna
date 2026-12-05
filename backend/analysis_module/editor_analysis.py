@@ -9,9 +9,7 @@ from misc_utils.datetime_utils import (convert_to_datetime)
 
 import json
 
-# ============================= EXPECTED FUNCTIONS =============================
-# getting top of editors by their contributions in a certain time span (top editor this year, month, week, etc.)
-
+# this function is used to process WikipediaClient.get_users_list() result
 # Function for aggregating the most productive editors based on the number of edits through the whole time
 # raw_data -> array of dicts containing user_info data
 # editor_number -> integer for the number of returned editors. Default = 10
@@ -66,6 +64,7 @@ def top_editor_analysis(raw_data, editor_number = 10, exclude_bot = False, start
         'untracked_users': unknown_registration
     }
 
+# this function is used to process WikipediaClient.get_users_list() result
 # Function for aggregating the amount of editors registered in a given time span
 # raw_data -> array of dicts containing user_info data
 # time_span -> string deciding a time span for aggregating number of editors. Default = 'month'
@@ -136,6 +135,7 @@ def unique_editor_analysis(raw_data, time_span = 'month', exclude_bot = False, s
         'untracked_users': unknown_registration
     }
 
+# this function is used to process WikipediaClient.get_recent_changes() result
 # Function for aggregating the most productive editors based on the number of edits through the given timespan
 # raw_data -> array of dicts containing user_info data
 # editor_number -> integer for the number of returned editors. Default = 10
@@ -175,6 +175,8 @@ def top_editor_by_time_analysis(raw_data, editor_number = 10, time_span = 'hour'
     
     # transforms the api data into a standardised format, filters out entries, and populates the dataset
     for i in raw_data:
+        if i.get('type', '') == 'log': continue
+        
         entry = {
             'revid': i.get('revid', ''),
             'user': i.get('user', ''),

@@ -9,6 +9,7 @@ from misc_utils.datetime_utils import (convert_to_datetime)
 
 import json
 
+# this function is used to process WikipediaClient.get_recent_changes() result
 # Function for time-series aggregation of an array of article edits
 # raw_data -> array of dicts containing recent_changes data
 # time_span -> string deciding a time span for aggregating changes. Default = 'hour'
@@ -48,6 +49,8 @@ def group_edits(raw_data, time_span = 'hour', mode = '', exclude = ''):
     
     # transforms the api data into a standardised format, filters out entries, and populates the dataset
     for i in raw_data:
+        if i.get('type', '') == 'log': continue
+        
         entry = {
             'revid': i.get('revid', ''),
             'user': i.get('user', ''),

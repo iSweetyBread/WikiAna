@@ -10,6 +10,7 @@ from user_type_detection import (is_temp, is_bot)
 
 import json
 
+# this function is used to process WikipediaClient.get_revisions() result
 # Function for analysing the size changes of articles over time
 # raw_data -> array of dicts containing revisions data
 # exclude_minor -> bool value to skip minor edits
@@ -51,6 +52,7 @@ def edit_size_change_analysis(raw_data, exclude_minor = False):
         'entry_amount': len(preprocessed_data)
     }
 
+# this function is used to process WikipediaClient.get_revisions() result
 # Function for calculating relative and absolute deltas of article edits
 # raw_data -> array of dicts containing revisions data
 # time_span -> string deciding a time span for aggregating changes. Default = 'hour'
