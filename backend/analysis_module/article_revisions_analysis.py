@@ -318,8 +318,8 @@ def top_article_editor_analysis(raw_data, editor_number = 10, exclude_usertypes 
     }
         
 with open('data.json', 'r', encoding='utf-8') as file:
-    aaa = top_article_editor_analysis(json.load(file))
+    aaa = group_article_edits(json.load(file))
     # print(aaa['dataframe_averages'])
-    print(aaa['final_dataframe'])
-    print(aaa['entry_amount'])
+    # print(aaa['final_dataframe'])
+    # print(aaa['entry_amount'])
     # show_plot(aaa['final_dataframe'])

@@ -14,4 +14,4 @@ class RevertDetector():
             entry['revert'] = True
             entry['reverted_to'] = self.sha1_revisions[sha1]
         
-        self.sha1_revisions[sha1] = revid
+        self.sha1_revisions[sha1] = str(revid)
