@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from misc_utils.datetime_utils import (convert_to_datetime)
 from user_type_detection import (is_temp, is_bot)
+from helpers import (_exclude, _process_filters, _process_timegroups)
 
 import json
 
@@ -61,22 +62,7 @@ def edit_size_change_analysis(raw_data, exclude_minor = False):
 # keys and values are comgined with " = " symbol, key-value pairs are combined " & " symbol
 # possible keys: 'edit_type'
 def edit_size_delta_analysis(raw_data, time_span = 'hour', exclude=''):
-    # processes the exclude filter string into a python dict
-    filters = {}
-    if exclude:
-        for i in exclude.split('&'):
-            if '=' not in i: continue
-    
-            key, value = i.split('=', 1)
-            filters[key.strip()] = [v.strip() for v in value.split('|') if v.strip()]
-    
-    # helper function to exclude certain objects from the dataset
-    def _exclude(obj, filters):    
-        if 'edit_type' in filters:
-            if obj['edit_type'] in filters['edit_type']: return False
-        
-        return True
-    
+    filters = _process_filters(exclude)
     data = []
     
     # transforms the api data into a standardised format, filters out entries, and populates the dataset
@@ -115,21 +101,7 @@ def edit_size_delta_analysis(raw_data, time_span = 'hour', exclude=''):
     preprocessed_data['rel_delta'] = preprocessed_data['size'].diff().fillna(preprocessed_data['size'])
     preprocessed_data['abs_delta'] = preprocessed_data['rel_delta'].abs()
             
-    # establishes the given time period and converts it to the standard Pandas DataFrame format 
-    preprocessed_data['timestamp'] = pd.to_datetime(preprocessed_data['timestamp'])
-    time_frequencies = {
-        'minute': 'min',
-        'hour': 'h',
-        'day': 'D',
-        'week': 'W-SUN',
-        'month': 'M',
-        'year': 'Y'
-    }
-    frequency = time_frequencies.get(time_span, 'h')
-    periods = preprocessed_data['timestamp'].dt.to_period(frequency)
-    preprocessed_data['time_group'] = periods.dt.start_time
-    all_groups = pd.period_range(periods.min(), periods.max(), freq=frequency).to_timestamp()
-    all_groups.name = 'time_group'
+    all_groups = _process_timegroups(preprocessed_data, time_span)
     
     averages = {}
     _deltas = ['rel_delta', 'abs_delta']

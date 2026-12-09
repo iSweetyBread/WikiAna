@@ -6,6 +6,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 from misc_utils.datetime_utils import (convert_to_datetime)
+from helpers import (_exclude, _process_filters, _process_timegroups)
 
 import json
 
@@ -112,22 +113,8 @@ def unique_editor_analysis(raw_data, time_span = 'month', exclude_bot = False, s
             'untracked_users': unknown_registration
         }
         
-    # establishes the given time period and converts it to the standard Pandas DataFrame format 
-    preprocessed_data['registration'] = pd.to_datetime(preprocessed_data['registration'])
-    time_frequencies = {
-        'minute': 'min',
-        'hour': 'h',
-        'day': 'D',
-        'week': 'W-SUN',
-        'month': 'M',
-        'year': 'Y'
-    }
-    frequency = time_frequencies.get(time_span, 'h')
-    periods = preprocessed_data['registration'].dt.to_period(frequency)
-    preprocessed_data['time_group'] = periods.dt.start_time
-    all_groups = pd.period_range(periods.min(), periods.max(), freq=frequency).to_timestamp()
-    all_groups.name = 'time_group'
-    
+    _process_timegroups(preprocessed_data, time_span)
+        
     # 'final_dataframe' is grouped by 'time_groupe' column, then aggregated the amount of unique entries within grouping
     return {
         'final_dataframe': preprocessed_data.groupby('time_group').size(),
@@ -149,28 +136,7 @@ def unique_editor_analysis(raw_data, time_span = 'month', exclude_bot = False, s
 # values can be combined with " | " pipe symbol
 # returns a dict with: final DataFrame, total amount of entries, string showing chosen time span group
 def top_editor_by_time_analysis(raw_data, editor_number = 10, time_span = 'hour', target_datetime = '', exclude = ''):
-    # processes the exclude filter string into a python dict
-    filters = {}
-    if exclude:
-        for i in exclude.split('&'):
-            if '=' not in i: continue
-    
-            key, value = i.split('=', 1)
-            filters[key.strip()] = [v.strip() for v in value.split('|') if v.strip()]
-    
-    # helper function to exclude certain objects from the dataset
-    def _exclude(obj, filters):
-        if 'usertype' in filters:
-            if obj['usertype'] in filters['usertype']: return False
-    
-        if 'edit_type' in filters:
-            if obj['edit_type'] in filters['edit_type']: return False
-    
-        if 'user' in filters: 
-            if obj['username'] in filters['username']: return False
-    
-        return True
-    
+    filters = _process_filters(exclude)
     data = []
     
     # transforms the api data into a standardised format, filters out entries, and populates the dataset
@@ -195,21 +161,7 @@ def top_editor_by_time_analysis(raw_data, editor_number = 10, time_span = 'hour'
             'entry_amount': 0
         }
     
-    # establishes the given time period and converts it to the standard Pandas DataFrame format 
-    preprocessed_data['timestamp'] = pd.to_datetime(preprocessed_data['timestamp'])
-    time_frequencies = {
-        'minute': 'min',
-        'hour': 'h',
-        'day': 'D',
-        'week': 'W-SUN',
-        'month': 'M',
-        'year': 'Y'
-    }
-    frequency = time_frequencies.get(time_span, 'h')
-    periods = preprocessed_data['timestamp'].dt.to_period(frequency)
-    preprocessed_data['time_group'] = periods.dt.start_time
-    all_groups = pd.period_range(periods.min(), periods.max(), freq=frequency).to_timestamp()
-    all_groups.name = 'time_group'
+    _process_timegroups(preprocessed_data, time_span)
     
     # groups the amount of times an editor appears in the dataset with the given timegroup
     final_dataframe = preprocessed_data.groupby(['time_group', 'user']).size()
