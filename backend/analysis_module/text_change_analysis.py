@@ -12,18 +12,36 @@ from revert_detection import RevertDetector
 
 import json
 
-# text1 = "'''Hampi''' was the historic capital of the [[Vijayanagara]] kingdom situated along the Tungabhadra river in the Southern part of [[India]] in the modern state of [[Karnataka]]. Most of the structures in this city were built in the 16th century AD. The whole city is in a ruined state due to the ravages of war.\r\n\r\nSome important structures in this city are \r\n* the Virupaksha, Krishna and Vittala temples, the final one having the famous stone chariot or ''ratha''. \r\n*Mahanavami dibba, a high platform with rich carvings used for festivities.\r\n*Kamal Mahal or the Lotus Palace for the queens.\r\n*Elephant stables\r\n*Ugra Narasimha, a monolithic statue\r\n*Pushkarani, a stepped well.\r\n\r\nHampi is a [[World Heritage Site]].\r\n\r\n==Virupaksha Temple==\r\n[[Image:Hampi1.JPG]]"
-# text2 = "'''Hampi''' was the historic capital of the [[Vijayanagara]] kingdom situated along the Tungabhadra river in the Southern part of [[India]] in the modern state of [[Karnataka]]. Most of the structures in this city were built in the 16th century AD. The whole city is in a ruined state due to the ravages of war.\r\n\r\nSome important structures in this city are \r\n* the Virupaksha, Krishna and Vittala temples, the final one having the famous stone chariot or ''ratha''. \r\n*Mahanavami dibba, a high platform with rich carvings used for festivities.\r\n*Kamal Mahal or the Lotus Palace for the queens.\r\n*Elephant stables\r\n*Ugra Narasimha, a monolithic statue\r\n*Pushkarani, a stepped well.\r\n\r\nHampi is a [[World Heritage Site]].\r\n\r\n==Virupaksha Temple==\r\n[[Image:Hampi1.JPG]]\r\n\r\n==Krishna Temple==\r\n[[Image:Hampi2.JPG]]\r\n\r\n=="
-# text3 = "'''Hampi''' was the historic capital of the [[Vijayanagara]] kingdom situated along the Tungabhadra river in the Southern part of [[India]] in the modern state of [[Karnataka]]. Most of the structures in this city were built in the 16th century AD. The whole city is in a ruined state due to the ravages of war.\r\n\r\nSome important structures in this city are \r\n* the Virupaksha, Krishna and Vittala temples, the final one having the famous stone chariot or ''ratha''. \r\n*Mahanavami dibba, a high platform with rich carvings used for festivities.\r\n*Kamal Mahal or the Lotus Palace for the queens.\r\n*Elephant stables\r\n*Ugra Narasimha, a monolithic statue\r\n*Pushkarani, a stepped well.\r\n\r\nHampi is a [[World Heritage Site]].\r\n\r\n==Virupaksha Temple==\r\n[[Image:Hampi1.JPG]]\r\n\r\n==Krishna Temple==\r\n[[Image:Hampi2.JPG]]\r\n\r\n==Stone chariot in the Vittala temple==\r\n[[Image:Hampi8.JPG]]\r\n\r\n==Lotus Palace==\r\n[[Image:Hampi6.JPG]]\r\n\r\n==Elephant stables==\r\n[[Image:Hampi7.JPG]]\r\n\r\n==Ugra Narasimha==\r\n[[Image:Hampi3.JPG]]\r\n\r\n==Pushkarani== \r\n[[Image:Hampi5.JPG]]"
+# helper function returning a list of changes between texts
+# returns a list of dicts with:
+# 'type' key -> possible values: 'insert', 'delete', 'replace'
+# 'old', 'new' dicts with information on change:
+#   'index' -> int index of the change
+#   'length' -> int length of the change
+#   'text' -> string for changed text
+def _get_text_diff(old_text, new_text):
+    matcher = dl.SequenceMatcher(None, old_text, new_text)
 
-# print("=================================DIFF 1=================================")
-# diff = dl.unified_diff(text1.splitlines(), text2.splitlines(), lineterm='')
-# print('\n'.join(list(diff)))
-# print("========================================================================")
-# print("=================================DIFF 2=================================")
-# diff1 = dl.unified_diff(text2.splitlines(), text3.splitlines(), lineterm='')
-# print('\n'.join(list(diff1)))
-# print("========================================================================")
+    changes = []
+
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == 'equal': continue
+
+        changes.append({
+            'type': tag,
+            'old': {
+                'index': i1,
+                'length': i2-i1,
+                'text': old_text[i1:i2]
+            },
+            'new': {
+                'index': j1,
+                'length': j2-j1,
+                'text': new_text[j1:j2]
+            }
+        })
+
+    return changes
 
 def get_article_edits_diff(raw_data):
     raw_data = sorted(raw_data, key=lambda x: convert_to_datetime(x['timestamp']))
@@ -53,10 +71,10 @@ def get_article_edits_diff(raw_data):
         rd.mark_revert(entry)
         
         data.append(entry)
-        
+    
     for i in range(len(data)):
-        data[i]['diff'] = (dl.unified_diff(data[i-1]['text'], data[i]['text'], lineterm='') if i-1 >= 0 else dl.unified_diff('', data[i]['text'], lineterm=''))
-
+        data[i]['diff'] = _get_text_diff(data[i-1]['text'] if i > 0 else '', data[i]['text'])
+        
     preprocessed_data = pd.DataFrame(data)
     if preprocessed_data.empty:
         return {
@@ -64,6 +82,52 @@ def get_article_edits_diff(raw_data):
             'entry_amount': 0
         }
     
+    return {
+        'final_dataframe': preprocessed_data,
+        'entry_amount': len(preprocessed_data)
+    }
+    
+def get_article_edits_diff_specific(raw_data, target_text, target_change = None):
+    raw_data = sorted(raw_data, key=lambda x: convert_to_datetime(x['timestamp']))
+    
+    data = []
+    
+    rd = RevertDetector()
+    
+    for i in range(len(raw_data)):
+        entry = {
+            'text': raw_data[i].get('*', ''),
+            'comment': raw_data[i].get('comment', ''),
+            # 'contentformat': raw_data[i].get('contentformat', ''),
+            # 'contentmodel': raw_data[i].get('contentmodel', ''),
+            # 'parentid': raw_data[i].get('parentid', ''),
+            'sha1': raw_data[i].get('sha1', ''),
+            'revid': raw_data[i].get('revid', ''),
+            'size': raw_data[i].get('size', ''),
+            'edit_type': ('minor' if 'minor' in raw_data[i] else 'major'),
+            # 'tags': raw_data[i].get('tags', ''),
+            'timestamp': convert_to_datetime(raw_data[i].get('timestamp', ''),),
+            # 'user': raw_data[i].get('user', ''),
+            # 'userid': raw_data[i].get('userid', ''),
+            'usertype': ('temp' if raw_data[i].get('temp', '') else 'bot' if is_bot(raw_data[i].get('user', ''),) else 'anon' if raw_data[i].get('anon', '') else 'user'),
+            'revert': False
+        }
+        rd.mark_revert(entry)
+                
+        diffs = _get_text_diff(raw_data[i-1]['text'] if i > 0 else '', entry['text'])
+        
+        # list of change dicts. Populated like this: if target_change is not set, list is populated with changes, that make the target_text different,
+        # if target_change is set, then it is populated only with changes, that made target_text into target_change             
+        entry['diff'] = [j for j in diffs if j['old']['text'] == target_text and (target_change is None or j['new']['text'] == target_change)]
+        data.append(entry)
+        
+    preprocessed_data = pd.DataFrame(data)
+    if preprocessed_data.empty:
+        return {
+            'final_dataframe': pd.DataFrame(),
+            'entry_amount': 0
+        }
+        
     return {
         'final_dataframe': preprocessed_data,
         'entry_amount': len(preprocessed_data)
