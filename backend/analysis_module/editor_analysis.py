@@ -3,12 +3,8 @@ import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 import pandas as pd
-import matplotlib.pyplot as plt
-import numpy as np
 from misc_utils.datetime_utils import (convert_to_datetime)
 from helpers import (_exclude, _process_filters, _process_timegroups)
-
-import json
 
 # this function is used to process WikipediaClient.get_users_list() result
 # Function for aggregating the most productive editors based on the number of edits through the whole time
@@ -23,7 +19,7 @@ def top_editor_analysis(raw_data, editor_number = 10, exclude_bot = False, start
     
     # transforms the api data into a standardised format, filters out entries, and populates the dataset
     for i in raw_data:
-        if exclude_bot and 'bot' in i.get('groups'): continue
+        if exclude_bot and 'bot' in i.get('groups', []): continue
         
         registration = convert_to_datetime(i.get('registration', ''))
         
@@ -31,7 +27,7 @@ def top_editor_analysis(raw_data, editor_number = 10, exclude_bot = False, start
         if registration is None: 
             unknown_registration.append(i)
             continue
-        if start_date > registration > end_date: continue
+        if not (start_date <= registration <= end_date): continue
         
         # NOTE: certain data fields are commented until they are needed
         entry = {
@@ -78,7 +74,7 @@ def unique_editor_analysis(raw_data, time_span = 'month', exclude_bot = False, s
     
     # transforms the api data into a standardised format, filters out entries, and populates the dataset
     for i in raw_data:
-        if exclude_bot and 'bot' in i.get('groups'): continue
+        if exclude_bot and 'bot' in i.get('groups', []): continue
     
         registration = convert_to_datetime(i.get('registration', ''))
     
@@ -86,7 +82,7 @@ def unique_editor_analysis(raw_data, time_span = 'month', exclude_bot = False, s
         if registration is None: 
             unknown_registration.append(i)
             continue
-        if start_date > registration > end_date: continue
+        if not (start_date <= registration <= end_date): continue
     
         # NOTE: certain data fields are commented until they are needed
         entry = {
@@ -113,7 +109,7 @@ def unique_editor_analysis(raw_data, time_span = 'month', exclude_bot = False, s
             'untracked_users': unknown_registration
         }
         
-    _process_timegroups(preprocessed_data, time_span)
+    _process_timegroups(preprocessed_data, time_span, col='registration')
         
     # 'final_dataframe' is grouped by 'time_groupe' column, then aggregated the amount of unique entries within grouping
     return {
@@ -186,16 +182,3 @@ def top_editor_by_time_analysis(raw_data, editor_number = 10, time_span = 'hour'
         'entry_amount': len(preprocessed_data),
         'target_datetime': target_datetime if target_datetime != '' else final_dataframe.index.get_level_values('time_group')[0]
     }
-
-with open('data_debug/time_series_data.json', 'r', encoding='utf-8') as file:
-    aaa = top_editor_by_time_analysis(json.load(file), time_span='day', target_datetime='2026-11-19', exclude='usertype=bot')
-    
-    print(aaa['final_dataframe'])
-    print(aaa['target_datetime'])
-
-# with open('data_debug/users_list_data.json', 'r', encoding='utf-8') as file:
-#     aaa = unique_editor_analysis(json.load(file), time_span='year', exclude_bot=True)
-    
-#     # show_plot(aaa['final_dataframe'])
-#     # print(aaa['dataframe_averages'])
-#     print(aaa['final_dataframe'])

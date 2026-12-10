@@ -3,14 +3,10 @@ import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 import pandas as pd
-import matplotlib.pyplot as plt
-import numpy as np
 from misc_utils.datetime_utils import (convert_to_datetime)
-from user_type_detection import (is_temp, is_bot)
+from user_type_detection import (is_bot)
 from helpers import (_exclude, _process_filters, _process_timegroups, _key, _period_means)
 from revert_detection import RevertDetector
-
-import json
 
 # this function is used to process WikipediaClient.get_revisions() result
 # Function for time-series aggregation of an array of a particular article edits
@@ -22,12 +18,12 @@ import json
 # exclude -> key and value for removing certain data from initial dataset
 # keys and values are comgined with " = " symbol, key-value pairs are combined " & " symbol
 # possible keys: 'username', 'usertype', 'edit_type', 'revert'
-# possible values: for 'username' -> username, for 'usertype' -> 'bot' 'temp' 'anon' 'user', for 'edit_type' -> 'major' 'minor', for 'reverts' -> 'True'
+# possible values: for 'username' -> username, for 'usertype' -> 'bot' 'temp' 'anon' 'user', for 'edit_type' -> 'major' 'minor', for 'revert' -> 'True'
 # values can be combined with " | " pipe symbol
 # returns a dict with: final DataFrame, total amount of entries, dict with totals for different categories, dict with averages for different categories
 def group_article_edits(raw_data, time_span = 'hour', mode = '', exclude = ''):
     filters = _process_filters(exclude)
-    raw_data = sorted(raw_data, key=lambda x: convert_to_datetime(x['timestamp']))
+    raw_data = sorted(raw_data, key=lambda x: x['timestamp'])
             
     data = []
     
@@ -99,7 +95,7 @@ def group_article_edits(raw_data, time_span = 'hour', mode = '', exclude = ''):
         for index, value in _period_means(modes, preprocessed_data, all_groups).items():
             averages[f"average_{_key(index)}"] = value
         for index, value in preprocessed_data.groupby(modes).size().items():
-            totals[f"totals_{_key(index)}"] = value
+            totals[f"total_{_key(index)}"] = value
     
     return {
         'final_dataframe': preprocessed_data.groupby(['time_group'] + modes).agg(revid=('revid', 'count')),
@@ -114,7 +110,6 @@ def group_article_edits(raw_data, time_span = 'hour', mode = '', exclude = ''):
 # editor_number -> integer for the number of returned editors. Default = 10
 # time_span -> string deciding a time span for aggregating number of editors. Default = 'hour'
 # target_datetime -> string for choosing a specific time span group. Example: '2026-11-19T01:00:00Z'
-# TODO: change current try-except block to a full fallback, that would tie time_span and target_datetime together
 # exclude -> key and value for removing certain data from initial dataset
 # keys and values are comgined with " = " symbol, key-value pairs are combined " & " symbol
 # possible keys: 'username', 'usertype', 'edit_type'
@@ -166,7 +161,7 @@ def top_article_editor_by_time_analysis(raw_data, editor_number = 10, time_span 
     # if there is a given target datetime, tries to take a specific row of the final dataframe
     try:
         if target_datetime != '':
-            target_datetime = target_datetime.replace('T', ' ').replace('Z', ' ')
+            target_datetime = target_datetime.replace('T', ' ').replace('Z', '')
             single_row = final_dataframe.loc[target_datetime]
     except:
         print(f"Cannot locate given target datetime '{target_datetime}' for given timespan '{time_span}'")
@@ -192,7 +187,7 @@ def top_article_editor_by_time_analysis(raw_data, editor_number = 10, time_span 
 def top_article_editor_analysis(raw_data, editor_number = 10, exclude_usertypes = ''):
     data = []
     
-    exclude_usertypes = exclude_usertypes.split('|')
+    exclude_usertypes = exclude_usertypes.strip().split('|')
 
     # transforms the api data into a standardised format, filters out entries, and populates the dataset
     for i in raw_data:
@@ -234,10 +229,3 @@ def top_article_editor_analysis(raw_data, editor_number = 10, exclude_usertypes 
         'final_dataframe': preprocessed_data.groupby(['user']).size().to_frame('editcount').sort_values('editcount', ascending=False).iloc[:editor_number],
         'entry_amount': len(preprocessed_data),
     }
-        
-with open('data.json', 'r', encoding='utf-8') as file:
-    aaa = group_article_edits(json.load(file))
-    # print(aaa['dataframe_averages'])
-    # print(aaa['final_dataframe'])
-    # print(aaa['entry_amount'])
-    # show_plot(aaa['final_dataframe'])

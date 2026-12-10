@@ -4,13 +4,21 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 import difflib as dl
 import pandas as pd
-import matplotlib.pyplot as plt
-import numpy as np
 from misc_utils.datetime_utils import (convert_to_datetime)
-from user_type_detection import (is_temp, is_bot)
+from user_type_detection import (is_bot)
 from revert_detection import RevertDetector
+from rapidfuzz import fuzz
 
-import json
+# 'strict' -> strict equality
+# 'low' -> minor typos or punctuation differences
+# 'medium' -> moderately fuzzy
+# 'high' -> very fuzzy equality; possible false positives
+_FUZZY_MAP = {
+    'strict': 1.0,
+    'low': 0.9,
+    'medium': 0.8,
+    'high': 0.7
+}
 
 # helper function returning a list of changes between texts
 # returns a list of dicts with:
@@ -43,8 +51,21 @@ def _get_text_diff(old_text, new_text):
 
     return changes
 
+# threshold == 1.0 -> strict equality
+# threshold <  1.0 -> match if similarity ratio >= threshold
+def _texts_match(candidate, target, threshold=1.0, case_sensitive=True):
+    if candidate is None and target is None: return candidate == target
+    
+    if not case_sensitive:
+        candidate, target = candidate.lower(), target.lower()
+    
+    if threshold >= 1.0:
+        return candidate == target
+    
+    return fuzz.ratio(candidate, target)/100.0 >= threshold
+
 def get_article_edits_diff(raw_data):
-    raw_data = sorted(raw_data, key=lambda x: convert_to_datetime(x['timestamp']))
+    raw_data = sorted(raw_data, key=lambda x: x['timestamp'])
 
     data = []
     
@@ -87,8 +108,10 @@ def get_article_edits_diff(raw_data):
         'entry_amount': len(preprocessed_data)
     }
     
-def get_article_edits_diff_specific(raw_data, target_text, target_change = None):
-    raw_data = sorted(raw_data, key=lambda x: convert_to_datetime(x['timestamp']))
+def get_article_edits_diff_specific(raw_data, target_text, target_change = None, match_threshold = 'strict', change_match_threshold = None, case_sensitive = True):
+    if change_match_threshold is None: change_match_threshold = match_threshold
+    
+    raw_data = sorted(raw_data, key=lambda x: x['timestamp'])
     
     data = []
     
@@ -114,11 +137,11 @@ def get_article_edits_diff_specific(raw_data, target_text, target_change = None)
         }
         rd.mark_revert(entry)
                 
-        diffs = _get_text_diff(raw_data[i-1]['text'] if i > 0 else '', entry['text'])
+        diffs = _get_text_diff(raw_data[i-1].get('*','') if i > 0 else '', entry['text'])
         
         # list of change dicts. Populated like this: if target_change is not set, list is populated with changes, that make the target_text different,
         # if target_change is set, then it is populated only with changes, that made target_text into target_change             
-        entry['diff'] = [j for j in diffs if j['old']['text'] == target_text and (target_change is None or j['new']['text'] == target_change)]
+        entry['diff'] = [j for j in diffs if _texts_match(j['old']['text'], target_text, _FUZZY_MAP[match_threshold], case_sensitive) and (target_change is None or _texts_match(j['new']['text'], target_change, _FUZZY_MAP[change_match_threshold], case_sensitive))]
         data.append(entry)
         
     preprocessed_data = pd.DataFrame(data)
@@ -132,7 +155,3 @@ def get_article_edits_diff_specific(raw_data, target_text, target_change = None)
         'final_dataframe': preprocessed_data,
         'entry_amount': len(preprocessed_data)
     }
-
-with open('data.json', 'r', encoding='utf-8') as file:
-    aaa = get_article_edits_diff(json.load(file))
-    print(aaa['final_dataframe'])

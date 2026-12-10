@@ -3,13 +3,10 @@ import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 import pandas as pd
-import matplotlib.pyplot as plt
 import numpy as np
 from misc_utils.datetime_utils import (convert_to_datetime)
 from user_type_detection import (is_temp, is_bot)
 from helpers import (_exclude, _process_filters, _process_timegroups)
-
-import json
 
 # this function is used to process WikipediaClient.get_revisions() result
 # Function for analysing the size changes of articles over time
@@ -97,22 +94,29 @@ def edit_size_delta_analysis(raw_data, time_span = 'hour', exclude=''):
             'entry_amount': 0
         }
     
+    preprocessed_data['size'] = pd.to_numeric(preprocessed_data['size'], errors='coerce')
+    
+    preprocessed_data = preprocessed_data.drop_duplicates(subset=['revid'])
+    preprocessed_data = preprocessed_data.sort_values('timestamp')
+    
     # delta calculations
-    preprocessed_data['rel_delta'] = preprocessed_data['size'].diff().fillna(preprocessed_data['size'])
+    preprocessed_data['rel_delta'] = preprocessed_data['size'].diff()
     preprocessed_data['abs_delta'] = preprocessed_data['rel_delta'].abs()
-            
+    
+    preprocessed_data = preprocessed_data.dropna(subset=['rel_delta'])
+    
     all_groups = _process_timegroups(preprocessed_data, time_span)
     
     averages = {}
     _deltas = ['rel_delta', 'abs_delta']
     
-    final_dataframe = preprocessed_data[['timestamp'] + _deltas].drop_duplicates()
+    final_dataframe = preprocessed_data[['timestamp', 'usertype', 'revid'] + _deltas]
     
     # Precalculated aggregations for the loop below
     overall_avgs = final_dataframe[_deltas].mean()
-    time_avgs = preprocessed_data.groupby('time_group')[_deltas].mean().reindex(all_groups, fill_value=0).mean()
-    user_timestamp_avgs = preprocessed_data[['timestamp', 'usertype'] + _deltas].drop_duplicates().groupby('usertype')[_deltas].mean()
-    user_time_avgs = preprocessed_data.groupby(['time_group', 'usertype'])[_deltas].mean().reindex(pd.MultiIndex.from_product([all_groups, preprocessed_data['usertype'].unique()], names=['time_group', 'usertype']), fill_value=0).groupby(level='usertype').mean()    
+    time_avgs = final_dataframe.groupby('time_group')[_deltas].mean().reindex(all_groups, fill_value=0).mean()
+    user_timestamp_avgs = final_dataframe.groupby('usertype')[_deltas].mean()
+    user_time_avgs = final_dataframe.groupby(['time_group', 'usertype'])[_deltas].mean().reindex(pd.MultiIndex.from_product([all_groups, final_dataframe['usertype'].unique()], names=['time_group', 'usertype']), fill_value=0).groupby(level='usertype').mean()    
     
     for delta in _deltas:
         # average relative and absolute delta for entire dataset
@@ -134,27 +138,3 @@ def edit_size_delta_analysis(raw_data, time_span = 'hour', exclude=''):
         'dataframe_averages': averages,
         'entry_amount': len(preprocessed_data)
     }
-
-def show_plot(dataframe: pd.DataFrame):
-    fig, ax = plt.subplots(figsize=(10, 5))
-
-    dataframe.plot(
-        color='blue',
-        title='edit size',
-        ax=ax
-    )
-
-    ax.set_xlabel('timestamp')
-    ax.set_ylabel('edit size')
-
-    plt.tight_layout()
-    plt.show()
-    plt.close(fig)
-
-with open('data.json', 'r', encoding='utf-8') as file:
-    # aaa = edit_size_change_analysis(json.load(file))
-    
-    aaa = edit_size_delta_analysis(json.load(file))
-    # show_plot(aaa['final_dataframe'])
-    print(aaa['dataframe_averages'])
-    # print(aaa['final_dataframe'])

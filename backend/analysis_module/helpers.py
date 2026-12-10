@@ -5,7 +5,7 @@ import pandas as pd
 _KEYS = {
     'usertype': 'usertype',
     'edit_type': 'edit_type',
-    'user': 'username'
+    'username': 'user'
 }
 
 # time group mapping
@@ -22,8 +22,8 @@ _TIME_FREQUENCIES = {
 # helper function to exclude certain objects from datasets based on passed filter parameters
 def _exclude(obj, filters):    
     for key, value in _KEYS.items():
-        if key in filters and obj[value] in filters[key]: return False
-    if 'revert' in filters and obj.get('reverted_to', ''): return False
+        if key in filters and obj.get(value) in filters[key]: return False
+    if str(obj.get('revert', False)) in filters['revert']: return False
     
     return True
 
@@ -44,10 +44,9 @@ def _process_filters(exclude):
 
 # establishes the given time period and converts it to the standard Pandas DataFrame format 
 # function modifies the passed dataframe returns all_groups column header for further usage
-def _process_timegroups(dataframe, time_span):
-    dataframe['timestamp'] = pd.to_datetime(dataframe['timestamp'])
+def _process_timegroups(dataframe, time_span, col='timestamp'):
     frequency = _TIME_FREQUENCIES.get(time_span, 'h')
-    periods = dataframe['timestamp'].dt.to_period(frequency)
+    periods = dataframe[col].dt.to_period(frequency)
     dataframe['time_group'] = periods.dt.start_time
     all_groups = pd.period_range(periods.min(), periods.max(), freq=frequency).to_timestamp()
     all_groups.name = 'time_group'

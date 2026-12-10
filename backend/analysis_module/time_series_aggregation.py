@@ -3,12 +3,8 @@ import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 import pandas as pd
-import matplotlib.pyplot as plt
-import numpy as np
 from misc_utils.datetime_utils import (convert_to_datetime)
 from helpers import (_exclude, _process_filters, _process_timegroups, _key, _period_means)
-
-import json
 
 # this function is used to process WikipediaClient.get_recent_changes() result
 # Function for time-series aggregation of an array of article edits
@@ -84,7 +80,7 @@ def group_edits(raw_data, time_span = 'hour', mode = '', exclude = ''):
         for index, value in _period_means(modes, preprocessed_data, all_groups).items():
             averages[f"average_{_key(index)}"] = value
         for index, value in preprocessed_data.groupby(modes).size().items():
-            totals[f"totals_{_key(index)}"] = value
+            totals[f"total_{_key(index)}"] = value
             
     return {
         'final_dataframe': preprocessed_data.groupby(['time_group'] + modes).agg(revid=('revid', 'count')),
@@ -92,17 +88,3 @@ def group_edits(raw_data, time_span = 'hour', mode = '', exclude = ''):
         'dataframe_totals': totals,
         'entry_amount': len(preprocessed_data)
     }
-    
-def show_plot(dataframe):
-    ax = dataframe.plot(kind='bar', color='blue', title='Hourly edits')
-    ax.set_xlabel('Hour')
-    ax.set_ylabel('Hourly Edits')
-    
-    plt.show()
-
-with open('data_debug/time_series_data.json', 'r', encoding='utf-8') as file:
-    aaa = group_edits(json.load(file), mode='usertype|edit_type')
-    print(aaa['dataframe_averages'])
-    # show_plot(aaa['final_dataframe'])
-    
-    # show_plot(group_edits(json.load(file), mode='usertype')['final_dataframe'])
