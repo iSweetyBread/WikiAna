@@ -1,0 +1,106 @@
+[
+    {
+        "ns": 14,
+        "title": "Category:All Wikipedia articles written in Indian English"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Archaeological sites in Karnataka"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Architecture in India"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Articles with short description"
+    },
+    {
+        "ns": 14,
+        "title": "Category:CS1 German-language sources (de)"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Commons category link is on Wikidata"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Coordinates on Wikidata"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Former capitals in India"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Forts in Karnataka"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Ghost towns in India"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Good articles"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Hampi"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Hindu temples completed in the 10th century"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Hindu temples sacked in the Muslim period in the Indian subcontinent"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Pages using gadget WikiMiniAtlas"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Pages using multiple image with auto scaled images"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Pages using the Kartographer extension"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Pages with Kannada IPA"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Short description matches Wikidata"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Tourist attractions in Karnataka"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Use Indian English from January 2025"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Use dmy dates from January 2025"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Vijayanagara Empire"
+    },
+    {
+        "ns": 14,
+        "title": "Category:Webarchive template wayback links"
+    },
+    {
+        "ns": 14,
+        "title": "Category:World Heritage Sites in Danger"
+    },
+    {
+        "ns": 14,
+        "title": "Category:World Heritage Sites in India"
+    }
+]

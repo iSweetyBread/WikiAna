@@ -7,6 +7,7 @@ import asyncio
 import json
 import random
 from misc_utils.datetime_utils import (get_current_utc_time, convert_continue_to_utc_iso, get_current_midnight, convert_to_utc_iso)
+from misc_utils.page_categories_utils import (page_category_intersection)
 
 # NOTE: WikipediaClient is to be used when getting data. Use by 'with ... as ...'
 class WikipediaClient(httpx.AsyncClient):
@@ -450,10 +451,57 @@ class WikipediaClient(httpx.AsyncClient):
             
         return result
     
+    async def get_page_categories(self, title, include_hidden=None):
+        params = {
+            'action': 'query',
+            'prop': 'categories',
+            'cllimit': '500',
+            'titles': title,
+            'format': 'json',
+        }
+        if not include_hidden: params['clshow'] = '!hidden'
+        
+        data = await self.request_json(params=params)
+                
+        return data['query']['pages'][next(iter(data['query']['pages']))]['categories']
+    
+    async def get_pages_by_category(self, category):
+        params = {
+            'action': 'query',
+            'list': 'categorymembers',
+            'cmprop': 'ids|title',
+            'cmnamespace': '0',
+            'cmlimit': '500',
+            'format': 'json',
+            'cmtitle': category
+        }
+        
+        result = []
+        
+        while True:
+            data = await self.request_json(params=params)
+        
+            page_data = data['query']['categorymembers']
+            result.extend(page_data)
+        
+            if 'continue' not in data: break
+        
+            params['cmcontinue'] = data['continue']['cmcontinue']
+        
+        return result
+    
+    async def get_pages_by_categories(self, categories):
+        preprocessed_result = []
+        
+        for i in categories:
+            preprocessed_result.append(await self.get_pages_by_category(i))
+            
+        return page_category_intersection(preprocessed_result)
+    
 async def main():
     # Usage example
     async with WikipediaClient() as client:
-        aaa = await client.get_revisions('Hampi')
+        aaa = await client.get_pages_by_categories(categories=['Category:Physics', 'Category:Science'])
         
         with open('data.json', 'w', encoding='utf-8') as f:
             json.dump(aaa, f, ensure_ascii=False, indent=4)
