@@ -1,12 +1,8 @@
-import sys
-import os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
 import difflib as dl
 import pandas as pd
-from misc_utils.datetime_utils import (convert_to_datetime)
-from user_type_detection import (is_bot)
-from revert_detection import RevertDetector
+from backend.misc_utils.datetime_utils import (convert_to_datetime)
+from backend.analysis_module.user_type_detection import (is_bot)
+from backend.analysis_module.revert_detection import RevertDetector
 from rapidfuzz import fuzz
 
 # 'strict' -> strict equality

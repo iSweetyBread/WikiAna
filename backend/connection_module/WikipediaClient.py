@@ -1,13 +1,9 @@
-import sys
-import os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
 import httpx
 import asyncio
 import json
 import random
-from misc_utils.datetime_utils import (get_current_utc_time, convert_continue_to_utc_iso, get_current_midnight, convert_to_utc_iso)
-from misc_utils.page_categories_utils import (page_category_intersection)
+from backend.misc_utils.datetime_utils import (get_current_utc_time, convert_continue_to_utc_iso, get_current_midnight, convert_to_utc_iso)
+from backend.misc_utils.page_categories_utils import (page_category_intersection)
 
 # NOTE: WikipediaClient is to be used when getting data. Use by 'with ... as ...'
 class WikipediaClient(httpx.AsyncClient):
@@ -184,16 +180,19 @@ class WikipediaClient(httpx.AsyncClient):
         return result
     
     # Returns a list of 10 most viewed pages based on last day's pageviews count
-    # NOTE: Currently not working; API returns an empty list 
-    async def get_top_pages(self):
+    async def get_top_pages(self, limit=100):
+        if limit > 100: raise Exception("Top page limit cannot exceed 100")
+        
         params = {
             'action': 'query',
             'list': 'mostviewed',
+            'pvimlimit': '500',
             'format': 'json'
         }
         
         data = await self.request_json(params=params)
-        return data['query']['mostviewed']
+        result = [i for i in data['query']['mostviewed'] if i.get('ns') == 0]
+        return result[:limit]
         
     # Finds a random wikipedia article
     # Returns a tuple with article's title and url: (title, url)
@@ -248,26 +247,27 @@ class WikipediaClient(httpx.AsyncClient):
     # Gathers a list of blocked users
     # bkcontinue -> continue value for prolonged queries; should not be assigned manualy
     # bkids -> string for list of user ids
-    # bkusers -> string for lisst of usesrnames
+    # bkusers -> string for list of usesrnames
     # Returns a tuple, where [0] element is a list of dictionaries with information on blocked user
     # and [1] element is a continue value (since the list is too large)
     # For details on data, see get_blocked_users_example.txt
-    async def get_blocked_users(self, bkcontinue = None, bkids = None, bkusers = None) -> tuple[list[dict], str]:
+    # NOTE: redo with cycle system, like in get_users_list()
+    async def get_blocked_users(self, cycles = None, bkcontinue = None, bkids = None, bkusers = None) -> tuple[list[dict], str]:
         params = {
             'action': 'query',
             'list': 'blocks',
             'format': 'json',
             'bklimit': '500',
             'bkprop': 'id|user|userid|by|byid|timestamp|expiry|reason|parsedreason|range|flags|restrictions',
-            'bkcontinue': bkcontinue,
             'bkids': bkids,
             'bkusers': bkusers
         }
+        if bkcontinue: params['bkcontinue'] = bkcontinue
                 
         result = []
         counter = 0
-        
-        while counter < 100:
+                
+        while cycles is None or counter < cycles:
             data = await self.request_json(params=params)
                     
             block_data = data['query']['blocks']
@@ -501,7 +501,8 @@ class WikipediaClient(httpx.AsyncClient):
 async def main():
     # Usage example
     async with WikipediaClient() as client:
-        aaa = await client.get_pages_by_categories(categories=['Category:Physics', 'Category:Science'])
+        # aaa = await client.get_pages_by_categories(categories=['Category:Physics', 'Category:Science'])
+        aaa = await client.get_top_pages(10)
         
         with open('data.json', 'w', encoding='utf-8') as f:
             json.dump(aaa, f, ensure_ascii=False, indent=4)

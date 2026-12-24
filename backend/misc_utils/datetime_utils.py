@@ -20,3 +20,6 @@ def convert_to_datetime(string: str) -> datetime.datetime:
         return datetime.datetime.strptime(string, '%Y-%m-%dT%H:%M:%SZ')
     except:
         return None
+    
+def convert_from_str_to_utc_iso(string: str) -> str:
+    return convert_to_utc_iso(convert_to_datetime(string))

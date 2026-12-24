@@ -1,10 +1,6 @@
-import sys
-import os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
 import pandas as pd
-from misc_utils.datetime_utils import (convert_to_datetime)
-from helpers import (_exclude, _process_filters, _process_timegroups, _key, _period_means)
+from backend.misc_utils.datetime_utils import (convert_to_datetime)
+from backend.analysis_module.helpers import (_exclude, _process_filters, _process_timegroups, _key, _period_means)
 
 # this function is used to process WikipediaClient.get_recent_changes() result
 # Function for time-series aggregation of an array of article edits

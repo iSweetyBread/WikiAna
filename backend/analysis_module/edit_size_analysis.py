@@ -1,12 +1,8 @@
-import sys
-import os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
 import pandas as pd
 import numpy as np
-from misc_utils.datetime_utils import (convert_to_datetime)
-from user_type_detection import (is_temp, is_bot)
-from helpers import (_exclude, _process_filters, _process_timegroups)
+from backend.misc_utils.datetime_utils import (convert_to_datetime)
+from backend.analysis_module.user_type_detection import (is_temp, is_bot)
+from backend.analysis_module.helpers import (_exclude, _process_filters, _process_timegroups)
 
 # this function is used to process WikipediaClient.get_revisions() result
 # Function for analysing the size changes of articles over time
