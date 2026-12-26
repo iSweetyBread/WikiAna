@@ -23,7 +23,7 @@ _TIME_FREQUENCIES = {
 def _exclude(obj, filters):    
     for key, value in _KEYS.items():
         if key in filters and obj.get(value) in filters[key]: return False
-    if str(obj.get('revert', False)) in filters['revert']: return False
+    if 'revert' in filters and str(obj.get('revert', False)) in filters['revert']: return False
     
     return True
 

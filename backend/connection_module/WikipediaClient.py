@@ -87,7 +87,7 @@ class WikipediaClient(httpx.AsyncClient):
     # exmple: '2000-00-01T00:00:00Z'
     # Returns a list of dicts with data.
     # For details on data, see get_revisions_example.txt
-    async def get_revisions(self, title: str, start_timestamp = '2000-00-01T00:00:00Z', end_timestamp = None) -> list[dict]:
+    async def get_revisions(self, title: str, start_timestamp = '2000-01-01T00:00:00Z', end_timestamp = None) -> list[dict]:
         params = {
             'action': 'query',
             'titles': title,
@@ -207,7 +207,7 @@ class WikipediaClient(httpx.AsyncClient):
         
         data = await self.request_json(params=params)
         result_title = data['query']['random'][0]['title']
-        result_url = (await self.request_json_info(result_title))['fullurl']
+        result_url = (await self.get_info(result_title))['fullurl']
         return (result_title, result_url)
         
     # NOTE: finish later, currently API call returns an empty list
@@ -266,19 +266,25 @@ class WikipediaClient(httpx.AsyncClient):
                 
         result = []
         counter = 0
+        next_continue = None
                 
-        while cycles is None or counter < cycles:
+        while True:
+            if cycles is not None and counter >= cycles: break
+            
             data = await self.request_json(params=params)
                     
             block_data = data['query']['blocks']
             result.extend(block_data)
                         
-            if 'continue' not in data: break
-                
-            params['bkcontinue'] = data['continue']['bkcontinue']
+            if 'continue' not in data: 
+                next_continue = None
+                break
+            
+            next_continue = data['continue']['bkcontinue']
+            params['bkcontinue'] = next_continue
             counter += 1
         
-        return (result, bkcontinue)
+        return (result, next_continue)
     
     # Gathers a list of all users
     # aufrom -> string of characters to start from
@@ -300,15 +306,18 @@ class WikipediaClient(httpx.AsyncClient):
             'auprop': 'blockinfo|groups|implicitgroups|rights|editcount|registration|centralids|tempexpired',
             'aulimit': '500',
             'auactiveusers': auactiveusers,
-            # 'aufrom': aufrom,
-            # 'auto': auto
+            'aufrom': aufrom,
+            'auto': auto
         }
+        if auactiveusers: params['auactiveusers'] = '1'
         
         result = []
         
         counter = 0
         
-        while cycles is None or counter < cycles:
+        while True:
+            if cycles is not None and counter >= cycles: break
+            
             data = await self.request_json(params=params)
                                 
             user_data = data['query']['allusers']
@@ -418,7 +427,9 @@ class WikipediaClient(httpx.AsyncClient):
     # exmple: '2000-00-01T00:00:00Z'; by default: start_timestamp -> current utc time, end_timestamp -> utc midnight of current day
     # rcshow (possible valuess) -> !anon, !autopatrolled, !bot, !minor, !patrolled, !redirect, anon, autopatrolled, bot, minor, patrolled, redirect, unpatrolled
     # rctype (possible values) -> categorize, edit, external, log, new
-    async def get_recent_changes(self, start_timestamp = get_current_utc_time(), end_timestamp = convert_to_utc_iso(get_current_midnight()), rcuser = None, rcexcludeuser = None, rcshow = None, rctype = None):
+    async def get_recent_changes(self, start_timestamp = None, end_timestamp = None, rcuser = None, rcexcludeuser = None, rcshow = None, rctype = None):
+        if start_timestamp is None: start_timestamp = get_current_utc_time()
+        if end_timestamp is None: end_timestamp = convert_to_utc_iso(get_current_midnight())
         params = {
             'action': 'query',
             'list': 'recentchanges',
@@ -497,14 +508,3 @@ class WikipediaClient(httpx.AsyncClient):
             preprocessed_result.append(await self.get_pages_by_category(i))
             
         return page_category_intersection(preprocessed_result)
-    
-async def main():
-    # Usage example
-    async with WikipediaClient() as client:
-        # aaa = await client.get_pages_by_categories(categories=['Category:Physics', 'Category:Science'])
-        aaa = await client.get_top_pages(10)
-        
-        with open('data.json', 'w', encoding='utf-8') as f:
-            json.dump(aaa, f, ensure_ascii=False, indent=4)
-        
-asyncio.run(main())

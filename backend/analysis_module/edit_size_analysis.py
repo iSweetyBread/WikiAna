@@ -100,13 +100,19 @@ def edit_size_delta_analysis(raw_data, time_span = 'hour', exclude=''):
     preprocessed_data['abs_delta'] = preprocessed_data['rel_delta'].abs()
     
     preprocessed_data = preprocessed_data.dropna(subset=['rel_delta'])
+    if preprocessed_data.empty:
+        return {
+            'final_dataframe': pd.DataFrame(),
+            'dataframe_averages': {},
+            'entry_amount': 0
+        }
     
     all_groups = _process_timegroups(preprocessed_data, time_span)
     
     averages = {}
     _deltas = ['rel_delta', 'abs_delta']
     
-    final_dataframe = preprocessed_data[['timestamp', 'usertype', 'revid'] + _deltas]
+    final_dataframe = preprocessed_data[['timestamp', 'time_group', 'usertype', 'revid'] + _deltas]
     
     # Precalculated aggregations for the loop below
     overall_avgs = final_dataframe[_deltas].mean()

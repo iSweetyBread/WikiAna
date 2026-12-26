@@ -2,7 +2,7 @@ import pandas as pd
 from backend.misc_utils.datetime_utils import (convert_to_datetime)
 from backend.analysis_module.user_type_detection import (is_bot)
 from backend.analysis_module.helpers import (_exclude, _process_filters, _process_timegroups, _key, _period_means)
-from revert_detection import RevertDetector
+from backend.analysis_module.revert_detection import RevertDetector
 
 # this function is used to process WikipediaClient.get_revisions() result
 # Function for time-series aggregation of an array of a particular article edits

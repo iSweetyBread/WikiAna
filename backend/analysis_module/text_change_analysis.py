@@ -60,6 +60,7 @@ def _texts_match(candidate, target, threshold=1.0, case_sensitive=True):
     
     return fuzz.ratio(candidate, target)/100.0 >= threshold
 
+# get_revisions()
 def get_article_edits_diff(raw_data):
     raw_data = sorted(raw_data, key=lambda x: x['timestamp'])
 
@@ -103,7 +104,8 @@ def get_article_edits_diff(raw_data):
         'final_dataframe': preprocessed_data,
         'entry_amount': len(preprocessed_data)
     }
-    
+
+# get_revisions()
 def get_article_edits_diff_specific(raw_data, target_text, target_change = None, match_threshold = 'strict', change_match_threshold = None, case_sensitive = True):
     if change_match_threshold is None: change_match_threshold = match_threshold
     

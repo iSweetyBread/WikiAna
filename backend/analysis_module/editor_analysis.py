@@ -9,22 +9,14 @@ from backend.analysis_module.helpers import (_exclude, _process_filters, _proces
 # exclude_bot -> bool for excluding bot users. Default = False
 # start_date, end_date -> strings to filter out users by registration date
 # returns a dict with: final DataFrame, total amount of entries, list of user_info entries without defined 'registration' field
-def top_editor_analysis(raw_data, editor_number = 10, exclude_bot = False, start_date = convert_to_datetime('1999-01-01T00:00:00Z'), end_date = convert_to_datetime('2999-01-01T00:00:00Z')):
+def top_editor_analysis(raw_data, editor_number = 10, exclude_bot = False):
     data = []
     unknown_registration = []
-    
+        
     # transforms the api data into a standardised format, filters out entries, and populates the dataset
     for i in raw_data:
         if exclude_bot and 'bot' in i.get('groups', []): continue
-        
-        registration = convert_to_datetime(i.get('registration', ''))
-        
-        # Some entries don't have a defined 'registration field'. They are aggregated into a separate list for further processing (if needed)
-        if registration is None: 
-            unknown_registration.append(i)
-            continue
-        if not (start_date <= registration <= end_date): continue
-        
+                        
         # NOTE: certain data fields are commented until they are needed
         entry = {
             'userid': i.get('userid', ''),
@@ -33,7 +25,7 @@ def top_editor_analysis(raw_data, editor_number = 10, exclude_bot = False, start
             # 'attachedlocal': i.get('centralids', {}),
             'editcount': i.get('editcount', ''),
             # 'recentactions': i.get('recentactions', ''),
-            'registration': registration,
+            'registration': convert_to_datetime(i.get('registration', '')),
             # 'groups': i.get('groups', []),
             # 'implicitgroups': i.get('implicitgroups', []),
             # 'rights': i.get('rights', []),
