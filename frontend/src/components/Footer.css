@@ -1,0 +1,12 @@
+.footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+
+    padding: 20px;
+    background-color: #263445;
+    color: white;
+
+    font-size: 14px;
+}

@@ -1,0 +1,14 @@
+.navigation-button {
+    padding: 14px 25px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    background-color: #4285f4;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.navigation-button:hover {
+    background-color: #2868c7;
+}
