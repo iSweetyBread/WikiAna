@@ -48,7 +48,7 @@ class WikipediaClient(httpx.AsyncClient):
     # Implementation of opensearch functionality
     # query_string -> search text
     # limit -> integer for amount of search suggestions
-    # Returns a list of tuples for suggested pages: [(title, description, link), ...]
+    # Returns a list of dicts for suggested pages: [(title, description, link), ...]
     async def search(self, query_string: str, limit = 10) -> list[tuple[str, str, str]] | None:
         params = {
             'action': 'opensearch',
@@ -61,7 +61,7 @@ class WikipediaClient(httpx.AsyncClient):
         
         data = await self.request_json(params=params)
         titles, descs, links = data[1], data[2], data[3]
-        result = [(titles[i], descs[i], links[i]) for i in range(len(titles))]            
+        result = [{'title': titles[i], 'desc': descs[i], 'url': links[i]} for i in range(len(titles))]            
         return result
     
     # Gathers article's metadata

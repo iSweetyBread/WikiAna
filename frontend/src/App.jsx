@@ -1,19 +1,17 @@
 import React from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import MainPage from "./pages/MainPage";
-
-// Page importing example
-// import Home from ".pages/Home"
+import MainLayout from "./layouts/MainLayout";
+import NotFound from "./pages/NotFound";
 
 function App(){
   return (
     <div>
       <Routes>
-        {/* page route example */}
-        {/* <Route path="/" element={<Home />} /> */}
-        {/* <Route path="*" element={<Home />} /> */}
-
-        <Route path="/" element={<MainPage />} />
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<MainPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Routes>
     </div>
   );
