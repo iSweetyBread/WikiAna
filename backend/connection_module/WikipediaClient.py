@@ -195,7 +195,7 @@ class WikipediaClient(httpx.AsyncClient):
         return result[:limit]
         
     # Finds a random wikipedia article
-    # Returns a tuple with article's title and url: (title, url)
+    # Returns a dict with article's title and url: (title, url)
     async def get_random_page(self) -> tuple[str, str]:
         params = {
             'action': 'query',
@@ -208,7 +208,7 @@ class WikipediaClient(httpx.AsyncClient):
         data = await self.request_json(params=params)
         result_title = data['query']['random'][0]['title']
         result_url = (await self.get_info(result_title))['fullurl']
-        return (result_title, result_url)
+        return {'title': result_title, 'url': result_url}
         
     # NOTE: finish later, currently API call returns an empty list
     # NOTE: possible values for ucshow: !autopatrolled, !minor, !new, !patrolled, !top, autopatrolled, minor, new, patrolled, top

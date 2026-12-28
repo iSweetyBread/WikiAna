@@ -45,7 +45,7 @@ function SearchBar() {
     }, [trimmed]);
 
     const handleSuggestionClick = (suggestion) => {
-        if (suggestion.url?.startsWith('/')) navigate(suggestion.url);
+        navigate(`/article/${suggestion.title}/info/`);
     };
 
     return (

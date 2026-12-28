@@ -2,11 +2,19 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import "./NavigationButton.css";
 
-function NavigationButton({title, to}){
+function NavigationButton({title, to, onClick}){
     const navigate = useNavigate();
 
+    const handleClick = () => {
+        if (onClick){
+            onClick()
+        } else if (to){
+            navigate(to);
+        }
+    };
+
     return (
-        <button className="navigation-button" onClick={() => navigate(to)}>{title}</button>
+        <button type="button" className="navigation-button" onClick={handleClick}>{title}</button>
     );
 }
 
