@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import ExpandableBlock from "../components/ExpandableBlock";
 import "./ArticlePage.css";
 import InfoBlock from "../components/InfoBlock";
+import LinksBlock from "../components/LinksBlock";
+import ContributorsBlock from "../components/ContributorsBlock";
 
 const blocks = [
     {
@@ -11,12 +13,22 @@ const blocks = [
         component: InfoBlock,
         defaultExpanded: true,
     },
+    {
+        id: "links",
+        title: "Internal article links",
+        component: LinksBlock,
+        defaultExpanded: false,
+    },
+    {
+        id: "contributors",
+        title: "Article contributors",
+        component: ContributorsBlock,
+        defaultExpanded: false,
+    },
 ];
 
 function ArticlePage() {
     const { title } = useParams();
-
-    console.log(title)
 
     return (
         <div className="article-container">

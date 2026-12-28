@@ -16,6 +16,7 @@ async def lifespan(app: FastAPI):
 def init():
     app = FastAPI(lifespan=lifespan)
     
+    # --done
     @app.get("/page_explorer/open_search/")
     async def open_search(search_query: str, limit: int = 10):
         return (await search_query_handler(search_string=search_query, limit=limit))
@@ -25,6 +26,7 @@ def init():
         if not 1 <= limit <= 100: raise HTTPException(status_code=400, detail="Limit must be between 1 and 100")
         return (await get_top_pages_query_handler(limit=limit))
     
+    # --done
     @app.get("/page_explorer/random_page/")
     async def random_page():
         return (await get_random_page_query_handler())
@@ -33,10 +35,12 @@ def init():
     async def pages_by_categories(categories: list[str] = Query(...)):
         return (await get_pages_by_categories_query_handler(categories=categories))
     
+    # --done
     @app.get("/article/{title}/info/")
     async def article_info(title: str):
         return (await get_article_info_query_handler(title=title))
     
+    # --done
     @app.get("/article/{title}/links/")
     async def article_links(title: str):
         return (await get_article_links_query_handler(title=title))
@@ -49,6 +53,7 @@ def init():
     async def page_views(title: str, pvipdays: int = 10):
         return (await get_page_views_query_handler(title=title, pvipdays=pvipdays))
     
+    # --done
     @app.get("/article/{title}/contributors/")
     async def page_contributors(title: str):
         return (await get_page_contributors_query_handler(title=title))

@@ -2,12 +2,14 @@ import httpx
 import asyncio
 import json
 import random
+from urllib.parse import quote
 from backend.misc_utils.datetime_utils import (get_current_utc_time, convert_continue_to_utc_iso, get_current_midnight, convert_to_utc_iso)
 from backend.misc_utils.page_categories_utils import (page_category_intersection)
 
 # NOTE: WikipediaClient is to be used when getting data. Use by 'with ... as ...'
 class WikipediaClient(httpx.AsyncClient):
     API_URL = 'https://en.wikipedia.org/w/api.php'
+    WIKI_URL = 'https://en.wikipedia.org/wiki'
     
     def __init__(self, *args, **kwargs):
         headers = {'User-Agent': 'CoolBot/0.0 (https://example.org/coolbot/; coolbot@example.org)'}
@@ -120,7 +122,7 @@ class WikipediaClient(httpx.AsyncClient):
     
     # Gathers all links towards wikipedia articles inside a particular article
     # title -> string for article title
-    # Returns a list of tuples for outgoing links: [(title, url), ...]
+    # Returns a list of dicts for outgoing links: [{'ns', 'title'}, ...]
     async def get_internal_links(self, title: str) -> list[tuple[str, str]]:
         params = {
             'action': 'query',
@@ -131,23 +133,23 @@ class WikipediaClient(httpx.AsyncClient):
             'format': 'json'
         }
         
-        raw_result = []
+        result = []
         
         while True:
             data = await self.request_json(params=params)
             
             link_data = data['query']['pages'][next(iter(data['query']['pages']))]['links']
-            raw_result.extend(link_data)
-                
+            
+            for i in link_data:
+                result.append({
+                    'title': i['title'],
+                    'url': f"{self.WIKI_URL}/{quote(i['title'].replace(' ', '_'))}"
+                })
+                            
             if 'continue' not in data: break
 
             params['plcontinue'] = data['continue']['plcontinue']
 
-        result = []
-        for i in raw_result:
-            result_title = i['title']
-            result_url = (await self.get_info(result_title))['fullurl']
-            result.append((result_title, result_url))
         return result
     
     # Gathers user's known languages
@@ -394,8 +396,8 @@ class WikipediaClient(httpx.AsyncClient):
     
     # Get a list of contributors to an article
     # title -> string for article title
-    # Returns a tuple where [0] position is a list of dicts {'userid': ..., 'name': ...}
-    # And [1] position is a number of anonymous contributors 
+    # Returns a dict where 'user_contribs' value is a list of dicts {'userid': ..., 'name': ...}
+    # And 'anon_contribs' value is a number of anonymous contributors 
     async def get_page_contributors(self, title: str) -> tuple[list[dict], int]:
         params = {
             'action': 'query',
@@ -418,9 +420,9 @@ class WikipediaClient(httpx.AsyncClient):
                 
             params['pccontinue'] = data['continue']['pccontinue']
 
-        anoncontributors_counter += user_data['anoncontributors']
+        anoncontributors_counter += user_data.get('anoncontributors', 0)
         
-        return (result, anoncontributors_counter)
+        return {'user_contribs': result, 'anon_contribs': anoncontributors_counter}
     
     # gathers a list of most recent global changes
     # start_timestamp, end_timestamp -> strings for date and time in ISO8601 to filter revisions

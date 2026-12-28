@@ -6,13 +6,13 @@ export default function useRandomArticle(){
     const navigate = useNavigate();
 
     return async () => {
-        try {
+        try{
             const response = await fetch(`${API_URL}/page_explorer/random_page/`);
             if (!response.ok) throw new Error("Could not fetch random article");
 
             const article = await response.json();
             navigate(`/article/${encodeURIComponent(article.title)}/info/`);
-        } catch (err) {
+        }catch(err){
             console.error(err);
         }
     };
