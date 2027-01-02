@@ -1,0 +1,44 @@
+/* Keeps neighbouring cards from stretching when one is expanded */
+.blocked-grid {
+    align-items: start;
+}
+
+.user-card.blocked-card {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.blocked-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.blocked-toggle {
+    align-self: flex-start;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #4285f4;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.blocked-details {
+    margin: 0;
+    padding-top: 8px;
+    border-top: 1px solid #ddd;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.blocked-details dt {
+    color: #777;
+}
+
+.blocked-details dd {
+    margin: 0 0 6px;
+    color: #333;
+}

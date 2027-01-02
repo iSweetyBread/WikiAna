@@ -182,6 +182,12 @@
     border: 1px solid #ddd;
 }
 
+.view-button p{
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+}
+
 .view-button:hover {
     background: #e5e7eb;
 }

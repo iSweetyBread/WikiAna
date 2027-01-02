@@ -9,6 +9,9 @@ function Navbar(){
 
             <div className="navbar-links">
                 <Link to="/">Home</Link>
+                <Link to="/articles">Article List</Link>
+                <Link to="/global/users/">User List</Link>
+                <Link to="/global/edits/">Recent Edits</Link>
             </div>
         </nav>
     );

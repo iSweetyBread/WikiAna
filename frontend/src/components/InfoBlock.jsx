@@ -35,7 +35,7 @@ function InfoBlock({ title }){
     if (loading) return <p>Loading basic information...</p>
     if (error) return <p>Error: {error}</p>
 
-    const formatDate = (date) => {return new Date(date).toLocaleString();};
+    const formatDate = (date) => { return new Date(date).toLocaleString("en-GB");};
     const formatNumber = (number) => {return new Intl.NumberFormat().format(number);};
 
     return (
@@ -134,7 +134,7 @@ function InfoBlock({ title }){
 
             <div className="actions">
                 <button className="edit-button" onClick={() => window.open(info.editurl, "_blank", "noopener,noreferrer")}>Edit Article ↗</button>
-                <a className="view-button" href={info.canonicalurl} target="_blank" rel="noopener noreferrer">View Article</a>
+                <a className="view-button" href={info.canonicalurl} target="_blank" rel="noopener noreferrer"><p>View Article</p></a>
             </div>
         </div>
     );

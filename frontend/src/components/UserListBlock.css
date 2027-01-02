@@ -1,0 +1,110 @@
+.user-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.user-controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.user-controls input[type="text"],
+.user-controls input[type="date"],
+.user-controls select {
+    width: 150px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.user-controls .user-active {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 0;
+}
+
+.user-search {
+    padding: 9px 20px;
+    background: #4285f4;
+    color: white;
+    border: 1px solid #4285f4;
+    border-radius: 25px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.user-reset {
+    padding: 9px 14px;
+    background: none;
+    border: none;
+    color: #4285f4;
+    cursor: pointer;
+}
+
+.user-controls+.user-grid,
+.user-controls~.blocked-grid {
+    margin-top: 14px;
+}
+
+.user-letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 14px 0;
+}
+
+.user-letters button,
+.user-pages button {
+    padding: 5px 10px;
+    background: #f3f4f6;
+    color: #333;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.user-letters button[aria-pressed="true"] {
+    background: #4285f4;
+    border-color: #4285f4;
+    color: white;
+}
+
+.user-pages button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.user-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    gap: 8px;
+}
+
+.user-pages {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+    font-size: 14px;
+}
+
+.user-message {
+    color: #777;
+    text-align: center;
+}
+
+.user-controls input[type="number"] {
+    width: 110px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.top-editors-list.top-editor-results {
+    margin-top: 14px;
+}

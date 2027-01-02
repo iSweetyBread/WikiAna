@@ -1,6 +1,7 @@
 import pandas as pd
 from backend.misc_utils.datetime_utils import (convert_to_datetime)
 from backend.analysis_module.helpers import (_exclude, _process_filters, _process_timegroups)
+from backend.analysis_module.user_type_detection import (is_temp)
 
 # this function is used to process WikipediaClient.get_users_list() result
 # Function for aggregating the most productive editors based on the number of edits through the whole time
@@ -122,7 +123,7 @@ def unique_editor_analysis(raw_data, time_span = 'month', exclude_bot = False, s
 def top_editor_by_time_analysis(raw_data, editor_number = 10, time_span = 'hour', target_datetime = '', exclude = ''):
     filters = _process_filters(exclude)
     data = []
-    
+        
     # transforms the api data into a standardised format, filters out entries, and populates the dataset
     for i in raw_data:
         if i.get('type', '') == 'log': continue
@@ -132,7 +133,7 @@ def top_editor_by_time_analysis(raw_data, editor_number = 10, time_span = 'hour'
             'user': i.get('user', ''),
             'userid': i.get('userid', ''),
             'timestamp': convert_to_datetime(i.get('timestamp', ''),),
-            'usertype': ('temp' if 'temp' in i else 'bot' if 'bot' in i else 'user'),
+            'usertype': ('temp' if 'temp' in i or is_temp(i.get('user', '')) else 'bot' if 'bot' in i else 'user'),
             'edit_type': ('minor' if 'minor' in i else 'major')
         }
         if _exclude(entry, filters): data.append(entry)

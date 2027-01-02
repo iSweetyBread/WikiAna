@@ -14,7 +14,7 @@ function MainPage(){
                 <p>Find the page</p>
                 <SearchBar />
                 <div className="mainPage-buttons">
-                    <NavigationButton title="Most visited pages" to="/" />
+                    <NavigationButton title="Most visited pages" to="/articles" />
                     <NavigationButton title="Random page" onClick={goToRandomArticle} />
                 </div>
             </div>

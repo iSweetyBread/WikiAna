@@ -1,6 +1,6 @@
 import pandas as pd
 from backend.misc_utils.datetime_utils import (convert_to_datetime)
-from backend.analysis_module.user_type_detection import (is_bot)
+from backend.analysis_module.user_type_detection import (is_bot, is_temp)
 from backend.analysis_module.helpers import (_exclude, _process_filters, _process_timegroups, _key, _period_means)
 from backend.analysis_module.revert_detection import RevertDetector
 
@@ -42,7 +42,7 @@ def group_article_edits(raw_data, time_span = 'hour', mode = '', exclude = ''):
             'timestamp': convert_to_datetime(i.get('timestamp', ''),),
             # 'user': i.get('user', ''),
             # 'userid': i.get('userid', ''),
-            'usertype': ('temp' if i.get('temp', '') else 'bot' if is_bot(i.get('user', ''),) else 'anon' if i.get('anon', '') else 'user'),
+            'usertype': ('temp' if 'temp' in i or is_temp(i.get('user', '')) else 'bot' if is_bot(i.get('user', ''),) else 'anon' if 'anon' in i else 'user'),
             'revert': False
         }
         rd.mark_revert(entry)
@@ -134,7 +134,7 @@ def top_article_editor_by_time_analysis(raw_data, editor_number = 10, time_span 
             'timestamp': convert_to_datetime(i.get('timestamp', ''),),
             'user': i.get('user', ''),
             'userid': i.get('userid', ''),
-            'usertype': ('temp' if i.get('temp', '') else 'bot' if is_bot(i.get('user', ''),) else 'anon' if i.get('anon', '') else 'user'),
+            'usertype': ('temp' if 'temp' in i or is_temp(i.get('user', '')) else 'bot' if is_bot(i.get('user', ''),) else 'anon' if 'anon' in i else 'user'),
             # 'revert': False
         }
         if _exclude(entry, filters): data.append(entry)
@@ -150,18 +150,16 @@ def top_article_editor_by_time_analysis(raw_data, editor_number = 10, time_span 
     _process_timegroups(preprocessed_data, time_span)    
     
     # groups the amount of times an editor appears in the dataset with the given timegroup
-    final_dataframe = preprocessed_data.groupby(['time_group', 'user']).size()
+    final_dataframe = preprocessed_data.groupby(['time_group', 'user', 'usertype']).size()
     
     # takes the first row of the final dataframe
     single_row = final_dataframe.loc[final_dataframe.index.get_level_values('time_group')[0]]
     # if there is a given target datetime, tries to take a specific row of the final dataframe
-    try:
-        if target_datetime != '':
-            target_datetime = target_datetime.replace('T', ' ').replace('Z', '')
-            single_row = final_dataframe.loc[target_datetime]
-    except:
-        print(f"Cannot locate given target datetime '{target_datetime}' for given timespan '{time_span}'")
-
+    if target_datetime != '':
+        target_datetime = target_datetime.replace('T', ' ').replace('Z', '')
+        time_groups = final_dataframe.index.get_level_values('time_group')
+        single_row = final_dataframe[time_groups == pd.Timestamp(target_datetime)].droplevel('time_group')
+    
     # transforms the row to a dataframe and sorts it
     single_row = single_row.to_frame(name='edits').reset_index()
     single_row = single_row.sort_values('edits', ascending=False)
@@ -179,7 +177,7 @@ def top_article_editor_by_time_analysis(raw_data, editor_number = 10, time_span 
 # editor_number -> integer for the number of returned editors. Default = 10
 # exclude_usertypes -> string for excluding diferent user types
 # possible values: 'user', 'temp', 'bot', 'anon'; can be combined with " | " pipe symbol
-# returns a dict with: final DataFrame, total amount of entries, list of user_info entries without defined 'registration' field
+# returns a dict with: final DataFrame, total amount of entries
 def top_article_editor_analysis(raw_data, editor_number = 10, exclude_usertypes = ''):
     data = []
     
@@ -187,7 +185,7 @@ def top_article_editor_analysis(raw_data, editor_number = 10, exclude_usertypes 
 
     # transforms the api data into a standardised format, filters out entries, and populates the dataset
     for i in raw_data:
-        usertype = ('temp' if i.get('temp', '') else 'bot' if is_bot(i.get('user', ''),) else 'anon' if i.get('anon', '') else 'user')
+        usertype = ('temp' if 'temp' in i or is_temp(i.get('user', '')) else 'bot' if is_bot(i.get('user', ''),) else 'anon' if 'anon' in i else 'user')
         
         if usertype in exclude_usertypes: continue
     
@@ -222,6 +220,6 @@ def top_article_editor_analysis(raw_data, editor_number = 10, exclude_usertypes 
                 
     # 'final_dataframe' counts number of edits for each user, sorts by 'editcount' column and returns a given number of rows
     return {
-        'final_dataframe': preprocessed_data.groupby(['user']).size().to_frame('editcount').sort_values('editcount', ascending=False).iloc[:editor_number],
+        'final_dataframe': preprocessed_data.groupby(['user', 'usertype']).size().to_frame('editcount').sort_values('editcount', ascending=False).iloc[:editor_number],
         'entry_amount': len(preprocessed_data),
     }

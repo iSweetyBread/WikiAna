@@ -1,6 +1,7 @@
 import pandas as pd
 from backend.misc_utils.datetime_utils import (convert_to_datetime)
 from backend.analysis_module.helpers import (_exclude, _process_filters, _process_timegroups, _key, _period_means)
+from backend.analysis_module.user_type_detection import (is_temp)
 
 # this function is used to process WikipediaClient.get_recent_changes() result
 # Function for time-series aggregation of an array of article edits
@@ -28,7 +29,7 @@ def group_edits(raw_data, time_span = 'hour', mode = '', exclude = ''):
             'user': i.get('user', ''),
             'userid': i.get('userid', ''),
             'timestamp': convert_to_datetime(i.get('timestamp', ''),),
-            'usertype': ('temp' if 'temp' in i else 'bot' if 'bot' in i else 'user'),
+            'usertype': ('temp' if 'temp' in i or is_temp(i.get('user', '')) else 'bot' if 'bot' in i else 'user'),
             'edit_type': ('minor' if 'minor' in i else 'major')
         }
         if _exclude(entry, filters): data.append(entry)

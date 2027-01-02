@@ -5,6 +5,8 @@ import random
 from urllib.parse import quote
 from backend.misc_utils.datetime_utils import (get_current_utc_time, convert_continue_to_utc_iso, get_current_midnight, convert_to_utc_iso)
 from backend.misc_utils.page_categories_utils import (page_category_intersection)
+from bs4 import BeautifulSoup
+import heapq
 
 # NOTE: WikipediaClient is to be used when getting data. Use by 'with ... as ...'
 class WikipediaClient(httpx.AsyncClient):
@@ -89,7 +91,7 @@ class WikipediaClient(httpx.AsyncClient):
     # exmple: '2000-00-01T00:00:00Z'
     # Returns a list of dicts with data.
     # For details on data, see get_revisions_example.txt
-    async def get_revisions(self, title: str, start_timestamp = '2000-01-01T00:00:00Z', end_timestamp = None) -> list[dict]:
+    async def get_revisions(self, title: str, start_timestamp = '2000-01-01T00:00:00Z', end_timestamp = 'now') -> list[dict]:
         params = {
             'action': 'query',
             'titles': title,
@@ -166,6 +168,7 @@ class WikipediaClient(httpx.AsyncClient):
         
         data = await self.request_json(params=params)
         processed_data = self.__convert_lang(data['query']['babel'])
+        processed_data = [{"lang": key, "prof": value} for key, value in processed_data]
         return processed_data
         
     def __convert_lang(self, langs):
@@ -253,8 +256,9 @@ class WikipediaClient(httpx.AsyncClient):
     # Returns a tuple, where [0] element is a list of dictionaries with information on blocked user
     # and [1] element is a continue value (since the list is too large)
     # For details on data, see get_blocked_users_example.txt
-    # NOTE: redo with cycle system, like in get_users_list()
-    async def get_blocked_users(self, cycles = None, bkcontinue = None, bkids = None, bkusers = None) -> tuple[list[dict], str]:
+    async def get_blocked_users(self, cycles=None, bkcontinue=None, bkids=None, bkusers=None, bkip=None, bkshow=None, start_time=None, end_time=None, direction="older"):
+        bkstart, bkend = (end_time, start_time) if direction == "older" else (start_time, end_time)
+
         params = {
             'action': 'query',
             'list': 'blocks',
@@ -262,9 +266,15 @@ class WikipediaClient(httpx.AsyncClient):
             'bklimit': '500',
             'bkprop': 'id|user|userid|by|byid|timestamp|expiry|reason|parsedreason|range|flags|restrictions',
             'bkids': bkids,
-            'bkusers': bkusers
+            'bkusers': bkusers,
+            'bkip': bkip,
+            'bkshow': bkshow,
+            'bkstart': bkstart,
+            'bkend': bkend,
+            'bkdir': direction,
         }
-        if bkcontinue: params['bkcontinue'] = bkcontinue
+        params = {key: value for key, value in params.items() if value is not None}
+
                 
         result = []
         counter = 0
@@ -286,7 +296,7 @@ class WikipediaClient(httpx.AsyncClient):
             params['bkcontinue'] = next_continue
             counter += 1
         
-        return (result, next_continue)
+        return {"data": result, "bkcontinue": next_continue}
     
     # Gathers a list of all users
     # aufrom -> string of characters to start from
@@ -303,16 +313,19 @@ class WikipediaClient(httpx.AsyncClient):
             'list': 'allusers',
             'format': 'json',
             'auprefix': auprefix,
-            'augroup': augroup,
-            'aurights': aurights,
+            # 'augroup': augroup,
+            # 'aurights': aurights,
             'auprop': 'blockinfo|groups|implicitgroups|rights|editcount|registration|centralids|tempexpired',
             'aulimit': '500',
-            'auactiveusers': auactiveusers,
-            'aufrom': aufrom,
-            'auto': auto
+            # 'aufrom': aufrom,
+            # 'auto': auto
         }
         if auactiveusers: params['auactiveusers'] = '1'
-        
+        if augroup: params['augroup'] = augroup
+        if aurights: params['aurights'] = aurights
+        if aufrom: params['aufrom'] = aufrom
+        if auto: params['auto'] = auto
+
         result = []
         
         counter = 0
@@ -331,6 +344,45 @@ class WikipediaClient(httpx.AsyncClient):
                 
             params['aufrom'] = data['continue']['aufrom']
         
+        return result
+    
+    async def get_top_editors(self, limit: int = 10) -> list[dict]:
+        params = {
+            "action": "parse",
+            "page": "Wikipedia:List of Wikipedians by number of edits",
+            "prop": "text",
+            "redirects": "1",
+            "format": "json",
+            "formatversion": "2",
+        }
+
+        data = await self.request_json(params)
+
+        soup = BeautifulSoup(data["parse"]["text"], "html.parser")
+        result = []
+
+        for table in soup.select("table.wikitable"):
+            rows = table.find_all("tr")
+            if not rows: continue
+
+            columns = [c.get_text(" ", strip=True).lower() for c in rows[0].find_all(["th", "td"])]
+            user_col = next((i for i, c in enumerate(columns) if "user" in c), None)
+            edits_col = next((i for i, c in enumerate(columns) if "edit" in c), None)
+            if user_col is None or edits_col is None: continue
+
+            for row in rows[1:]:
+                cells = row.find_all(["th", "td"])
+                if len(cells) <= max(user_col, edits_col): continue
+
+                link = cells[user_col].find("a")
+                name = (link or cells[user_col]).get_text(strip=True)
+                edits = cells[edits_col].get_text(strip=True).replace(",", "")
+
+                if not edits.isdecimal() or "placeholder" in name.lower(): continue
+
+                result.append({"username": name, "editcount": int(edits)})
+                if len(result) >= limit: return result
+
         return result
     
     # Gets information on views of a page
@@ -429,7 +481,7 @@ class WikipediaClient(httpx.AsyncClient):
     # exmple: '2000-00-01T00:00:00Z'; by default: start_timestamp -> current utc time, end_timestamp -> utc midnight of current day
     # rcshow (possible valuess) -> !anon, !autopatrolled, !bot, !minor, !patrolled, !redirect, anon, autopatrolled, bot, minor, patrolled, redirect, unpatrolled
     # rctype (possible values) -> categorize, edit, external, log, new
-    async def get_recent_changes(self, start_timestamp = None, end_timestamp = None, rcuser = None, rcexcludeuser = None, rcshow = None, rctype = None):
+    async def get_recent_changes(self, limit = 10, start_timestamp = None, end_timestamp = None, rcuser = None, rcexcludeuser = None, rcshow = None, rctype = None):
         if start_timestamp is None: start_timestamp = get_current_utc_time()
         if end_timestamp is None: end_timestamp = convert_to_utc_iso(get_current_midnight())
         params = {
@@ -444,17 +496,19 @@ class WikipediaClient(httpx.AsyncClient):
             'rcprop': 'user|userid|flags|timestamp|title|ids|sizes|sha1',
             'rcshow': rcshow,
             'rctype': rctype,
-        }
-        
+        }                
         if rcuser: params['rcuser'] = rcuser
         if rcexcludeuser: params['rcexcludeuser'] = rcexcludeuser
         
         result = []
+        result_top = {}
         
         while True:
             data = await self.request_json(params=params)
             
             revisions_data = data['query']['recentchanges']
+            for i in revisions_data: result_top[i['title']] = result_top.get(i['title'], 0) + 1
+    
             result.extend(revisions_data)
             
             if 'continue' not in data: break
@@ -462,7 +516,7 @@ class WikipediaClient(httpx.AsyncClient):
             continue_stamp = str(data['continue']['rccontinue']).split('|')[0]
             params['rcstart'] = convert_continue_to_utc_iso(continue_stamp)
             
-        return result
+        return {'data': result, 'top_edited': dict(heapq.nlargest(limit, result_top.items(), lambda x: x[1]))}
     
     async def get_page_categories(self, title, include_hidden=None):
         params = {
@@ -486,7 +540,7 @@ class WikipediaClient(httpx.AsyncClient):
             'cmnamespace': '0',
             'cmlimit': '500',
             'format': 'json',
-            'cmtitle': category
+            'cmtitle': 'Category:'+category
         }
         
         result = []

@@ -1,0 +1,40 @@
+.track-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+}
+
+.track-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.track-field input,
+.track-field select {
+    padding: 9px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.track-dates {
+    margin-top: 18px;
+}
+
+.track-change {
+    padding: 10px 12px;
+    background: #f9fafb;
+    border-radius: 6px;
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.track-change ins {
+    background: #bbf7d0;
+    text-decoration: none;
+}
+
+.track-change del {
+    background: #fecaca;
+}

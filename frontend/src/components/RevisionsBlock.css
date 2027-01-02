@@ -1,0 +1,133 @@
+.revisions-block {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 700px;
+}
+
+.revisions-block .article-card {
+    box-sizing: border-box;
+}
+
+.date-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.date-field {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.date-field:disabled {
+    opacity: 0.45;
+}
+
+.date-field legend {
+    margin-bottom: 7px;
+}
+
+.date-field input {
+    padding: 9px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.date-field input.highlight {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25);
+}
+
+.history-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    font-size: 14px;
+}
+
+.form-error {
+    color: #dc2626;
+    font-size: 14px;
+}
+
+.export-button {
+    padding: 13px;
+    background: #f3f4f6;
+    color: #333;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.export-button:hover:enabled {
+    background: #e5e7eb;
+}
+
+.export-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.actions .export-button {
+    flex: 1;
+}
+
+.header h2.revision-date {
+    margin: 8px 0 0;
+    font-size: 20px;
+}
+
+.revision-text {
+    margin-top: 25px;
+}
+
+.revision-text .export-button {
+    width: 100%;
+}
+
+.revision-text pre {
+    max-height: 400px;
+    overflow: auto;
+    padding: 15px;
+    background: #f9fafb;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    font-size: 12px;
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.revisions-block .article-card>.header {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.card-toggle {
+    width: 100%;
+    margin-top: 18px;
+}
+
+.revision-text pre {
+    position: relative;
+}
+
+.revision-text ins {
+    background: #bbf7d0;
+    color: #14532d;
+    text-decoration: none;
+}
+
+.revision-text del {
+    background: #fecaca;
+    color: #7f1d1d;
+}

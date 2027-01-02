@@ -1,0 +1,134 @@
+.article-list-page {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 30px 20px;
+    text-align: left;
+}
+
+.category-form {
+    display: flex;
+    gap: 10px;
+}
+
+.category-input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px 20px;
+    font-size: 18px;
+    border: 1px solid #ccc;
+    border-radius: 25px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.category-input:focus,
+.top-form input:focus {
+    border-color: #4285f4;
+}
+
+.primary-button,
+.secondary-button {
+    padding: 10px 20px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.primary-button {
+    background: #4285f4;
+    color: white;
+    border: 1px solid #4285f4;
+    border-radius: 25px;
+}
+
+.primary-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.secondary-button {
+    background: #f3f4f6;
+    color: #333;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.secondary-button:hover {
+    background: #e5e7eb;
+}
+
+.category-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    margin: 12px 0 0;
+    list-style: none;
+}
+
+.category-chips button {
+    padding: 6px 12px;
+    background: #f3f6fc;
+    color: #333;
+    border: 1px solid #d5e0f5;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+.top-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+.top-form input {
+    width: 70px;
+    margin-left: 8px;
+    padding: 9px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    outline: none;
+}
+
+.article-results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.article-results h2 {
+    margin: 0;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.results-message {
+    color: #777;
+    text-align: center;
+}
+
+.article-views {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: normal;
+    color: #777;
+}
+
+@media (max-width: 480px) {
+
+    .category-form,
+    .article-results .article-link {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .category-input {
+        flex: none;
+    }
+}

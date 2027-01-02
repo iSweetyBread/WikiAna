@@ -1,0 +1,25 @@
+.language-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.language-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.rights summary {
+    cursor: pointer;
+    color: #2563eb;
+    font-size: 14px;
+}
+
+.rights .tags {
+    margin-top: 15px;
+}

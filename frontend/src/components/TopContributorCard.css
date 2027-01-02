@@ -1,0 +1,58 @@
+.top-editors-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.contributor-rank {
+    min-width: 24px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #888;
+}
+
+.contributor-type {
+    width: 46px;
+    text-align: center;
+    padding: 4px 6px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    background: #e8f0fe;
+    color: #2563eb;
+}
+
+.contributor-type.bot {
+    background: #fff3df;
+    color: #a65b00;
+}
+
+.contributor-type.temp {
+    background: #f1eafd;
+    color: #6d28d9;
+}
+
+.contributor-type.anon {
+    background: #eee;
+    color: #555;
+}
+
+.contributor-edits {
+    min-width: 70px;
+    text-align: right;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 500px) {
+    .top-editors-list .contributor-card {
+        flex-wrap: wrap;
+    }
+
+    .top-editors-list .contributor-title {
+        flex-basis: calc(100% - 40px);
+    }
+}

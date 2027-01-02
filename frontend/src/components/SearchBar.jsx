@@ -45,7 +45,7 @@ function SearchBar() {
     }, [trimmed]);
 
     const handleSuggestionClick = (suggestion) => {
-        navigate(`/article/${suggestion.title}/info/`);
+        navigate(`/article/${encodeURIComponent(suggestion.title)}/info/`);
     };
 
     return (

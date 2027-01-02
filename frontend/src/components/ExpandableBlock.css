@@ -52,6 +52,9 @@
 .expandable-content {
     padding: 20px 25px;
     border-top: 1px solid #eee;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
 }
 
 .expandable-content[hidden] {

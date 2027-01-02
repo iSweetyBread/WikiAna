@@ -107,13 +107,19 @@ async def get_random_page_query_handler():
 async def get_user_info_query_handler(username):
     return _serialize(await client.get_user_info(username))
 
-async def get_blocked_users_query_handler(cycles=1, bkcontinue=None):
+async def get_blocked_users_query_handler(cycles = 1, bkcontinue = None, users = None, ip = None, show = None, start_time = None, end_time = None, direction = "older"):
     cycles = int(cycles) if cycles is not None else 1
     if not 1 <= cycles <= 50: raise HTTPException(status_code=400, detail=f"Number of cycles ({cycles}) must be between 1 and 50")
     
     params = _without_none(
         cycles=int(cycles),
-        bkcontinue=bkcontinue
+        bkcontinue=bkcontinue,
+        users=users,
+        ip=ip,
+        show=show,
+        start_time=start_time,
+        end_time=end_time,
+        direction=direction
     )
     return _serialize(await client.get_blocked_users(**params))
 
@@ -167,9 +173,8 @@ async def get_edit_size_delta_analysis_query_handler(title, start_time=None, end
     raw_data = await _get_revisions(title, start_time, end_time)
     return _serialize(edit_size_delta_analysis(raw_data, time_span, exclude))
 
-async def get_top_editor_analysis_query_handler(cycles = None, aufrom = None, auto = None, auprefix = None, augroup = None, aurights = None, auactiveusers = False, editor_number = 10, exclude_bot = False):
-    raw_data = await _get_users_list(cycles, aufrom, auto, auprefix, augroup, aurights, auactiveusers)
-    return _serialize(top_editor_analysis(raw_data, int(editor_number), exclude_bot))
+async def get_top_editor_analysis_query_handler(limit = 10):
+    return _serialize(await client.get_top_editors(limit=int(limit)))
 
 async def get_unique_editor_analysis_query_handler(cycles = None, aufrom = None, auto = None, auprefix = None, augroup = None, aurights = None, auactiveusers = False, time_span = 'month', exclude_bot = False, start_date = '1999-01-01T00:00:00Z', end_date = '2999-01-01T00:00:00Z'):
     raw_data = await _get_users_list(cycles, aufrom, auto, auprefix, augroup, aurights, auactiveusers)
@@ -179,7 +184,7 @@ async def get_unique_editor_analysis_query_handler(cycles = None, aufrom = None,
 
 async def get_top_editor_by_time_analysis_query_handler(start_time = None, end_time = None, rcuser = None, rcexcludeuser = None, rcshow = None, rctype = None, editor_number = 10, time_span = 'hour', target_datetime = '', exclude = ''):
     raw_data = await _get_recent_changes(start_time, end_time, rcuser, rcexcludeuser, rcshow, rctype)
-    return _serialize(top_editor_by_time_analysis(raw_data, int(editor_number), time_span, target_datetime, exclude))
+    return _serialize(top_editor_by_time_analysis(raw_data['data'], int(editor_number), time_span, target_datetime, exclude))
 
 async def get_get_article_edits_diff_query_handler(title, start_time=None, end_time=None):
     raw_data = await _get_revisions(title, start_time, end_time)
@@ -191,4 +196,4 @@ async def get_get_article_edits_diff_specific_query_handler(title, target_text, 
 
 async def get_group_edits_query_handler(start_time=None, end_time=None, rcuser = None, rcexcludeuser = None, rcshow = None, rctype = None, time_span = 'hour', mode = '', exclude = ''):
     raw_data = await _get_recent_changes(start_time, end_time, rcuser, rcexcludeuser, rcshow, rctype)
-    return _serialize(group_edits(raw_data, time_span, mode, exclude))
+    return {"grouped": _serialize(group_edits(raw_data['data'], time_span, mode, exclude)), "top_edited": _serialize(raw_data['top_edited']) }

@@ -1,9 +1,9 @@
 import React from "react";
 import "./InternalArticleLink.css"
-import useInternalArticleLinkInfo from "../hooks/useInternalArticleLinkInfo";
+import useArticleInfo from "../hooks/useArticleInfo";
 
 function InternalArticleLink({ title, url }){
-    const goGetInfo = useInternalArticleLinkInfo(title);
+    const goGetInfo = useArticleInfo(title);
 
     return (
         <div className="article-link">

@@ -5,6 +5,14 @@ import "./ArticlePage.css";
 import InfoBlock from "../components/InfoBlock";
 import LinksBlock from "../components/LinksBlock";
 import ContributorsBlock from "../components/ContributorsBlock";
+import RevisionsBlock from "../components/RevisionsBlock";
+import ViewsBlock from "../components/ViewsBlock";
+import CategoriesBlock from "../components/CategoriesBlock";
+import TimeSeriesBlock from "../components/TimeSeriesBlock";
+import TopEditorsByTimeBlock from "../components/TopEditorsByTimeBlock";
+import TopEditorsBlock from "../components/TopEditorsBlock";
+import EditSizeBlock from "../components/EditSizeBlock";
+import TargetChangesBlock from "../components/TargetChangesBlock";
 
 const blocks = [
     {
@@ -23,6 +31,54 @@ const blocks = [
         id: "contributors",
         title: "Article contributors",
         component: ContributorsBlock,
+        defaultExpanded: false,
+    },
+    {
+        id: "revisions",
+        title: "Revision history",
+        component: RevisionsBlock,
+        defaultExpanded: false,
+    },
+    {
+        id: "views",
+        title: "Page views heatmap",
+        component: ViewsBlock,
+        defaultExpanded: false
+    },
+    {
+        id: "categories",
+        title: "Article categories",
+        component: CategoriesBlock,
+        defaultExpanded: false
+    },
+    {
+        id: "timeseries",
+        title: "Edits over time",
+        component: TimeSeriesBlock,
+        defaultExpanded: false,
+    },
+    {
+        id: "top-editors",
+        title: "Top editors by time",
+        component: TopEditorsByTimeBlock,
+        defaultExpanded: false,
+    },
+    {
+        id: "top-editors-all",
+        title: "Top editors",
+        component: TopEditorsBlock,
+        defaultExpanded: false,
+    },
+    {
+        id: "edit-size",
+        title: "Edit size analysis",
+        component: EditSizeBlock,
+        defaultExpanded: false,
+    },
+    {
+        id: "target-changes",
+        title: "Track text changes",
+        component: TargetChangesBlock,
         defaultExpanded: false,
     },
 ];

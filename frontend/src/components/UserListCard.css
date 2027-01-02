@@ -1,0 +1,46 @@
+.user-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #f9fafb;
+    border: 1px solid #eee;
+    border-radius: 8px;
+}
+
+.user-card:hover {
+    background: #f3f6fc;
+    border-color: #d5e0f5;
+}
+
+.user-card-text {
+    min-width: 0;
+}
+
+.user-card-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    overflow-wrap: anywhere;
+}
+
+.user-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 8px;
+    font-size: 11px;
+    color: #777;
+}
+
+.user-card-button {
+    flex-shrink: 0;
+    padding: 6px 8px;
+    background: #f3f4f6;
+    color: #333;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}

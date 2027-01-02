@@ -1,7 +1,7 @@
 import difflib as dl
 import pandas as pd
 from backend.misc_utils.datetime_utils import (convert_to_datetime)
-from backend.analysis_module.user_type_detection import (is_bot)
+from backend.analysis_module.user_type_detection import (is_bot, is_temp)
 from backend.analysis_module.revert_detection import RevertDetector
 from rapidfuzz import fuzz
 
@@ -24,7 +24,7 @@ _FUZZY_MAP = {
 #   'length' -> int length of the change
 #   'text' -> string for changed text
 def _get_text_diff(old_text, new_text):
-    matcher = dl.SequenceMatcher(None, old_text, new_text)
+    matcher = dl.SequenceMatcher(None, old_text, new_text, autojunk=False)
 
     changes = []
 
@@ -83,7 +83,7 @@ def get_article_edits_diff(raw_data):
             'timestamp': convert_to_datetime(i.get('timestamp', ''),),
             # 'user': i.get('user', ''),
             # 'userid': i.get('userid', ''),
-            'usertype': ('temp' if i.get('temp', '') else 'bot' if is_bot(i.get('user', ''),) else 'anon' if i.get('anon', '') else 'user'),
+            'usertype': ('temp' if 'temp' in i or is_temp(i.get('user', '')) else 'bot' if is_bot(i.get('user', ''),) else 'anon' if 'anon' in i else 'user'),
             'revert': False
         }
         rd.mark_revert(entry)
@@ -130,7 +130,7 @@ def get_article_edits_diff_specific(raw_data, target_text, target_change = None,
             'timestamp': convert_to_datetime(raw_data[i].get('timestamp', ''),),
             'user': raw_data[i].get('user', ''),
             'userid': raw_data[i].get('userid', ''),
-            'usertype': ('temp' if raw_data[i].get('temp', '') else 'bot' if is_bot(raw_data[i].get('user', ''),) else 'anon' if raw_data[i].get('anon', '') else 'user'),
+            'usertype': ('temp' if 'temp' in raw_data[i] or is_temp(raw_data[i].get('user', '')) else 'bot' if is_bot(raw_data[i].get('user', ''),) else 'anon' if 'anon' in raw_data[i] else 'user'),
             'revert': False
         }
         rd.mark_revert(entry)

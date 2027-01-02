@@ -1,0 +1,132 @@
+.timeseries-block {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 1000px;
+}
+
+.timeseries-block .article-card {
+    max-width: none;
+    box-sizing: border-box;
+}
+
+.timeseries-block .header h2 {
+    margin: 0;
+    font-size: 24px;
+    color: #263445;
+}
+
+.control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    margin: 18px 0 0;
+    padding: 0;
+    border: none;
+}
+
+.control-group legend {
+    margin-bottom: 8px;
+}
+
+.choice {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    text-transform: capitalize;
+}
+
+.username-field {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.username-field input {
+    width: 100%;
+    max-width: 360px;
+    box-sizing: border-box;
+    padding: 9px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.timeseries-block .date-fields {
+    margin-top: 18px;
+}
+
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.chart-legend button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.chart-legend button[aria-pressed="false"] {
+    opacity: 0.4;
+    text-decoration: line-through;
+}
+
+.chart-legend button span {
+    width: 22px;
+}
+
+.chart-tooltip {
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.chart-tooltip table {
+    margin-top: 6px;
+    border-collapse: collapse;
+}
+
+.chart-tooltip th,
+.chart-tooltip td {
+    padding: 2px 14px 2px 0;
+    text-align: left;
+}
+
+.timeseries-summary {
+    margin-top: 25px;
+    border-top: 1px solid #eee;
+    font-size: 14px;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+.timeseries-summary table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.timeseries-summary th,
+.timeseries-summary td {
+    padding: 8px 6px;
+    border-bottom: 1px solid #eee;
+    text-align: right;
+}
+
+.timeseries-summary th:first-child {
+    text-align: left;
+}

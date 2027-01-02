@@ -1,0 +1,30 @@
+.user-list-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px;
+    text-align: left;
+}
+
+.user-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    border-bottom: 1px solid #ddd;
+}
+
+.user-tabs button {
+    padding: 10px 16px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-weight: bold;
+    color: #777;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.user-tabs button[aria-selected="true"] {
+    color: #263445;
+    border-bottom-color: #4285f4;
+}
